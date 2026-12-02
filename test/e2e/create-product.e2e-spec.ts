@@ -1,13 +1,14 @@
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import request from 'supertest'
 import { AppModule } from '../../src/app.module.js'
 import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
 import { databaseTestsHelper } from '../helpers/database.helper.js'
 
 describe('[POST] /v1/products', () => {
 	let app: INestApplication
 	let prisma: PrismaService
+	let dsl: DSL
 
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
@@ -15,6 +16,7 @@ describe('[POST] /v1/products', () => {
 		}).compile()
 
 		app = moduleRef.createNestApplication()
+		dsl = createDSL(app)
 		prisma = moduleRef.get(PrismaService)
 
 		await app.init()
@@ -29,10 +31,9 @@ describe('[POST] /v1/products', () => {
 		await app.close()
 	})
 
-	it('should register a new product', async () => {
-		const response = await request(app.getHttpServer())
-			.post('/v1/products')
-			.send({
+	it('201: should create a product', async () => {
+		const response = await dsl.products
+			.createProduct({
 				sku: 'prd-124',
 				name: 'Notebook ASUS Vivobook',
 				price: 150_000,
@@ -54,10 +55,9 @@ describe('[POST] /v1/products', () => {
 		})
 	})
 
-	it('should not register a product with a sku already used', async () => {
-		await request(app.getHttpServer())
-			.post('/v1/products')
-			.send({
+	it('409: should reject a duplicated SKU', async () => {
+		await dsl.products
+			.createProduct({
 				sku: 'prd-124',
 				name: 'Notebook ASUS Vivobook',
 				price: 150_000,
@@ -66,9 +66,8 @@ describe('[POST] /v1/products', () => {
 			})
 			.expect(201)
 
-		await request(app.getHttpServer())
-			.post('/v1/products')
-			.send({
+		await dsl.products
+			.createProduct({
 				sku: 'PRD-124',
 				name: 'Another Notebook',
 				price: 90_000,

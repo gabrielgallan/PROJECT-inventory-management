@@ -1,13 +1,14 @@
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import request from 'supertest'
 import { AppModule } from '../../src/app.module.js'
 import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
 import { databaseTestsHelper } from '../helpers/database.helper.js'
 
 describe('[GET] /v1/products', () => {
 	let app: INestApplication
 	let prisma: PrismaService
+	let dsl: DSL
 
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
@@ -15,6 +16,7 @@ describe('[GET] /v1/products', () => {
 		}).compile()
 
 		app = moduleRef.createNestApplication()
+		dsl = createDSL(app)
 		prisma = moduleRef.get(PrismaService)
 
 		await app.init()
@@ -29,7 +31,7 @@ describe('[GET] /v1/products', () => {
 		await app.close()
 	})
 
-	it('should filter and paginate active products', async () => {
+	it('200: should filter and paginate active products', async () => {
 		const monitor = { name: 'Monitor LG', description: 'Full HD', price: 89900 }
 
 		await prisma.product.createMany({
@@ -49,17 +51,12 @@ describe('[GET] /v1/products', () => {
 			description: 'full hd',
 			limit: 1,
 		}
-		const first = await request(app.getHttpServer())
-			.get('/v1/products')
-			.query(filters)
+		const first = await dsl.products.listProducts(filters).expect(200)
+		const second = await dsl.products
+			.listProducts({ ...filters, page: 2 })
 			.expect(200)
-		const second = await request(app.getHttpServer())
-			.get('/v1/products')
-			.query({ ...filters, page: 2 })
-			.expect(200)
-		const third = await request(app.getHttpServer())
-			.get('/v1/products')
-			.query({ ...filters, page: 3 })
+		const third = await dsl.products
+			.listProducts({ ...filters, page: 3 })
 			.expect(200)
 
 		expect(first.body).toEqual({

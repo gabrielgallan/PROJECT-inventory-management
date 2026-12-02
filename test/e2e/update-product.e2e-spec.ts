@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import request from 'supertest'
 import { AppModule } from '../../src/app.module.js'
 import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
 import { databaseTestsHelper } from '../helpers/database.helper.js'
 
 describe('[PATCH] /v1/products/:productId', () => {
 	let app: INestApplication
 	let prisma: PrismaService
+	let dsl: DSL
 
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
@@ -16,6 +17,7 @@ describe('[PATCH] /v1/products/:productId', () => {
 		}).compile()
 
 		app = moduleRef.createNestApplication()
+		dsl = createDSL(app)
 		prisma = moduleRef.get(PrismaService)
 
 		await app.init()
@@ -30,16 +32,15 @@ describe('[PATCH] /v1/products/:productId', () => {
 		await app.close()
 	})
 
-	it('should update and persist an existing product', async () => {
-		const product = await prisma.product.create({
-			data: {
+	it('200: should update and persist an existing product', async () => {
+		const { body: product } = await dsl.products
+			.createProduct({
 				sku: 'PRD-124',
 				name: 'Notebook ASUS Vivobook',
 				description: 'Original description',
 				price: 150_000,
-				isActive: true,
-			},
-		})
+			})
+			.expect(201)
 
 		const changes = {
 			name: 'Notebook ASUS Zenbook',
@@ -47,9 +48,8 @@ describe('[PATCH] /v1/products/:productId', () => {
 			price: 0,
 		}
 
-		const response = await request(app.getHttpServer())
-			.patch(`/v1/products/${product.id}`)
-			.send(changes)
+		const response = await dsl.products
+			.updateProduct(product.id, changes)
 			.expect(200)
 
 		expect(response.body).toEqual({
@@ -57,7 +57,7 @@ describe('[PATCH] /v1/products/:productId', () => {
 			sku: product.sku,
 			...changes,
 			isActive: product.isActive,
-			createdAt: product.createdAt.toISOString(),
+			createdAt: product.createdAt,
 			updatedAt: expect.any(String),
 		})
 
@@ -68,10 +68,9 @@ describe('[PATCH] /v1/products/:productId', () => {
 		expect(savedProduct).toMatchObject({ sku: product.sku, ...changes })
 	})
 
-	it('should return 404 when the product does not exist', async () => {
-		const response = await request(app.getHttpServer())
-			.patch(`/v1/products/${randomUUID()}`)
-			.send({ name: 'Notebook ASUS Zenbook' })
+	it('404: should reject a request for a missing product', async () => {
+		const response = await dsl.products
+			.updateProduct(randomUUID(), { name: 'Notebook ASUS Zenbook' })
 			.expect(404)
 
 		expect(response.body).toMatchObject({

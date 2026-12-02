@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import request from 'supertest'
 import { AppModule } from '../../src/app.module.js'
 import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
 import { databaseTestsHelper } from '../helpers/database.helper.js'
 
 describe('[PATCH] /v1/products/:productId/deactivate', () => {
 	let app: INestApplication
 	let prisma: PrismaService
+	let dsl: DSL
 
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
@@ -16,6 +17,7 @@ describe('[PATCH] /v1/products/:productId/deactivate', () => {
 		}).compile()
 
 		app = moduleRef.createNestApplication()
+		dsl = createDSL(app)
 		prisma = moduleRef.get(PrismaService)
 
 		await app.init()
@@ -30,19 +32,18 @@ describe('[PATCH] /v1/products/:productId/deactivate', () => {
 		await app.close()
 	})
 
-	it('should deactivate an existing product', async () => {
-		const product = await prisma.product.create({
-			data: { sku: 'MON-24', name: 'Monitor', price: 89900, isActive: true },
-		})
+	it('200: should deactivate an existing product', async () => {
+		const { body: product } = await dsl.products
+			.createProduct({ sku: 'MON-24', name: 'Monitor', price: 89900 })
+			.expect(201)
 
-		const response = await request(app.getHttpServer())
-			.patch(`/v1/products/${product.id}/deactivate`)
+		const response = await dsl.products
+			.deactivateProduct(product.id)
 			.expect(200)
 
 		expect(response.body).toEqual({
 			...product,
 			isActive: false,
-			createdAt: product.createdAt.toISOString(),
 			updatedAt: expect.any(String),
 		})
 
@@ -52,9 +53,9 @@ describe('[PATCH] /v1/products/:productId/deactivate', () => {
 		expect(saved.isActive).toBe(false)
 	})
 
-	it('should return 404 when the product does not exist', async () => {
-		const response = await request(app.getHttpServer())
-			.patch(`/v1/products/${randomUUID()}/deactivate`)
+	it('404: should reject a request for a missing product', async () => {
+		const response = await dsl.products
+			.deactivateProduct(randomUUID())
 			.expect(404)
 
 		expect(response.body).toMatchObject({

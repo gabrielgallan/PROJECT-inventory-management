@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import request from 'supertest'
 import { AppModule } from '../../src/app.module.js'
 import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
 import { databaseTestsHelper } from '../helpers/database.helper.js'
 
 describe('[GET] /v1/products/:productId', () => {
 	let app: INestApplication
 	let prisma: PrismaService
+	let dsl: DSL
 
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
@@ -16,6 +17,7 @@ describe('[GET] /v1/products/:productId', () => {
 		}).compile()
 
 		app = moduleRef.createNestApplication()
+		dsl = createDSL(app)
 		prisma = moduleRef.get(PrismaService)
 
 		await app.init()
@@ -30,14 +32,12 @@ describe('[GET] /v1/products/:productId', () => {
 		await app.close()
 	})
 
-	it('should get an existing product', async () => {
+	it('200: should get an existing product', async () => {
 		const product = await prisma.product.create({
 			data: { sku: 'MON-24', name: 'Monitor', price: 89900, isActive: false },
 		})
 
-		const response = await request(app.getHttpServer())
-			.get(`/v1/products/${product.id}`)
-			.expect(200)
+		const response = await dsl.products.getProduct(product.id).expect(200)
 
 		expect(response.body).toEqual({
 			...product,
@@ -47,10 +47,8 @@ describe('[GET] /v1/products/:productId', () => {
 		})
 	})
 
-	it('should return 404 when the product does not exist', async () => {
-		const response = await request(app.getHttpServer())
-			.get(`/v1/products/${randomUUID()}`)
-			.expect(404)
+	it('404: should reject a request for a missing product', async () => {
+		const response = await dsl.products.getProduct(randomUUID()).expect(404)
 
 		expect(response.body).toMatchObject({
 			statusCode: 404,
