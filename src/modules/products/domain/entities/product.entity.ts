@@ -1,5 +1,5 @@
 import { Entity } from '../../../../common/domain/entity.js'
-import { Optional } from '../../../../common/domain/optional.js'
+import { Optional } from '../../../../common/types/optional.js'
 import { Sku } from './sku.vo.js'
 
 export interface ProductEntityProps {
@@ -24,7 +24,7 @@ export class ProductEntity extends Entity<ProductEntityProps> {
 			{
 				...props,
 				description: props.description ?? null,
-				isActive: true,
+				isActive: props.isActive ?? true,
 				createdAt: props.createdAt ?? new Date(),
 				updatedAt: props.updatedAt ?? new Date(),
 			},

@@ -1,5 +1,9 @@
-import { ProductEntity } from '../../domain/entities/product.entity.js'
-import { IProductsRepository } from '../../domain/repositories/product.repository.js'
+import type { PaginationParams } from '../../../../common/types/pagination.js'
+import type { ProductEntity } from '../../domain/entities/product.entity.js'
+import type {
+	IProductsRepository,
+	ProductFilters,
+} from '../../domain/repositories/product.repository.js'
 
 export class InMemoryProductsRepository implements IProductsRepository {
 	public items: ProductEntity[] = []
@@ -30,5 +34,32 @@ export class InMemoryProductsRepository implements IProductsRepository {
 		}
 
 		return this.items[productIndex]
+	}
+
+	async findManyActive(
+		{ limit, page }: PaginationParams,
+		filters: ProductFilters = {},
+	) {
+		const name = filters.name?.toLowerCase()
+		const sku = filters.sku?.toLowerCase()
+		const description = filters.description?.toLowerCase()
+		const offset = (page - 1) * limit
+
+		return this.items
+			.filter(
+				(product) =>
+					product.isActive &&
+					(name === undefined || product.name.toLowerCase().includes(name)) &&
+					(sku === undefined ||
+						product.sku.toString().toLowerCase().includes(sku)) &&
+					(description === undefined ||
+						product.description?.toLowerCase().includes(description)),
+			)
+			.sort(
+				(left, right) =>
+					left.createdAt.getTime() - right.createdAt.getTime() ||
+					left.id.localeCompare(right.id),
+			)
+			.slice(offset, offset + limit)
 	}
 }
