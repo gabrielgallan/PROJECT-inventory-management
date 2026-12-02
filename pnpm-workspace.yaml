@@ -1,5 +1,5 @@
 allowBuilds:
-  '@prisma/engines': true
-  '@scarf/scarf': true
-  '@swc/core': true
+  "@prisma/engines": true
+  "@scarf/scarf": true
+  "@swc/core": true
   prisma: true

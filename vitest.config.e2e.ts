@@ -14,7 +14,7 @@ export default defineConfig({
 	test: {
 		name: 'E2E',
 		globals: true,
-		globalSetup: ['test/e2e/setup-e2e.ts'],
+		globalSetup: ['test/setup.e2e.ts'],
 		root: './',
 		include: ['**/*.e2e-spec.ts'],
 		reporters: ['tree'],
