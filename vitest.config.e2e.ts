@@ -17,6 +17,7 @@ export default defineConfig({
 		globalSetup: ['test/e2e/setup-e2e.ts'],
 		root: './',
 		include: ['**/*.e2e-spec.ts'],
+		reporters: ['tree'],
 	},
 	plugins: [
 		swc.vite({

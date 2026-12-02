@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { NestExpressApplication } from '@nestjs/platform-express'
 import { AppModule } from './app.module.js'
+import { configureApiReference } from './config/api-reference.config.js'
 import { EnvService } from './infrastructure/env/env.service.js'
 
 async function bootstrap() {
@@ -30,6 +31,8 @@ async function bootstrap() {
 		credentials: true,
 		maxAge: 86400,
 	})
+
+	configureApiReference(app)
 
 	app
 		.listen(port)

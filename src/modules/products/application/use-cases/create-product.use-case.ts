@@ -1,37 +1,55 @@
+import { Inject, Injectable } from '@nestjs/common'
 import { ProductEntity } from '../../domain/entities/product.entity.js'
-import { IProductsRepository } from '../../domain/repositories/product.repository.js'
+import { Sku } from '../../domain/entities/sku.vo.js'
+import {
+	type IProductsRepository,
+	ProductsRepository,
+} from '../../domain/repositories/product.repository.js'
+import { ProductAlreadyRegisteredError } from './errors/product-already-registered.error.js'
 
 interface CreateProductUseCaseRequest {
-    sku: string
-    name: string,
-    isActive: boolean,
-    price: number
+	sku: string
+	name: string
+	description?: string
+	price: number
 }
 
 interface CreateProductUseCaseResponse {
-    product: ProductEntity
+	product: ProductEntity
 }
 
+@Injectable()
 export class CreateProductUseCase {
-  constructor(private productsRepository: IProductsRepository) {}
+	constructor(
+		@Inject(ProductsRepository)
+		private productsRepository: IProductsRepository,
+	) {}
 
-    async execute({
-        sku,
-        name,
-        isActive,
-        price
-    }: CreateProductUseCaseRequest): Promise<CreateProductUseCaseResponse> {
-        const product = ProductEntity.create({
-            sku,
-            name,
-            isActive,
-            price,
-        })
+	async execute({
+		sku,
+		name,
+		description,
+		price,
+	}: CreateProductUseCaseRequest): Promise<CreateProductUseCaseResponse> {
+		const productWithSameSku = await this.productsRepository.findOneBySku(
+			Sku.create(sku).toString(),
+		)
 
-        await this.productsRepository.create(product)
+		if (productWithSameSku) {
+			throw new ProductAlreadyRegisteredError()
+		}
 
-        return {
-            product
-        }
-    }
+		const product = ProductEntity.create({
+			sku: Sku.create(sku),
+			name,
+			description,
+			price,
+		})
+
+		await this.productsRepository.create(product)
+
+		return {
+			product,
+		}
+	}
 }
