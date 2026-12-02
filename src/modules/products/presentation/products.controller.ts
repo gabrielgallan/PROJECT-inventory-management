@@ -85,6 +85,7 @@ export class ProductsController {
 	}
 
 	@Patch(':productId/activate')
+	@HttpCode(200)
 	@ApiOkResponse({ type: ProductDto })
 	@ApiNotFoundResponse()
 	async activateProduct(
@@ -104,6 +105,7 @@ export class ProductsController {
 	}
 
 	@Patch(':productId/deactivate')
+	@HttpCode(200)
 	@ApiOkResponse({ type: ProductDto })
 	@ApiNotFoundResponse()
 	async deactivateProduct(
@@ -123,6 +125,7 @@ export class ProductsController {
 	}
 
 	@Get(':productId')
+	@HttpCode(200)
 	@ApiOkResponse({ type: ProductDto })
 	@ApiNotFoundResponse()
 	async getProduct(@Param() params: GetProductDto): Promise<ProductDto> {
@@ -140,6 +143,7 @@ export class ProductsController {
 	}
 
 	@Get()
+	@HttpCode(200)
 	@ApiOkResponse({ type: ListProductsResponseDto })
 	async listProducts(
 		@Query() query: ListProductsDto,
