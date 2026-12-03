@@ -33,10 +33,10 @@ Responsável pelo catálogo e pela disponibilidade comercial dos produtos.
 
 - [x] `CreateProduct` — cadastrar um produto.
 - [x] `UpdateProduct` — atualizar informações e preço.
-- [ ] `ActivateProduct` — reativar a comercialização.
-- [ ] `DeactivateProduct` — desativar a comercialização.
-- [ ] `GetProduct` — consultar um produto.
-- [ ] `ListProducts` — listar produtos com paginação e filtros.
+- [x] `ActivateProduct` — reativar a comercialização.
+- [x] `DeactivateProduct` — desativar a comercialização.
+- [x] `GetProduct` — consultar um produto.
+- [x] `ListProducts` — listar produtos com paginação e filtros.
 
 ### Regras de negócio
 

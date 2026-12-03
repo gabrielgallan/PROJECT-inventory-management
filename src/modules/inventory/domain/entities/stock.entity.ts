@@ -1,0 +1,42 @@
+import { Entity } from '../../../../common/domain/entity.js'
+import { Optional } from '../../../../common/types/optional.js'
+
+export interface StockEntityProps {
+	productId: string
+	quantity: number
+	createdAt: Date
+	updatedAt: Date
+}
+
+export class StockEntity extends Entity<StockEntityProps> {
+	static create(
+		props: Optional<StockEntityProps, 'quantity' | 'createdAt' | 'updatedAt'>,
+		id?: string,
+	) {
+		const stock = new StockEntity(
+			{
+				...props,
+				quantity: props.quantity ?? 0,
+				createdAt: props.createdAt ?? new Date(),
+				updatedAt: props.createdAt ?? new Date(),
+			},
+			id,
+		)
+
+		return stock
+	}
+
+	increase(quantity: number): void {
+		this.props.quantity += quantity
+		this.touch()
+	}
+
+	decrease(quantity: number): void {
+		this.props.quantity -= quantity
+		this.touch()
+	}
+
+	private touch() {
+		this.props.updatedAt = new Date()
+	}
+}

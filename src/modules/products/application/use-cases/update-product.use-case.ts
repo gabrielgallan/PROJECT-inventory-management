@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common'
+import { ResourceNotFoundError } from '../../../../common/domain/errors/resource-not-found.error.js'
 import { ProductEntity } from '../../domain/entities/product.entity.js'
 import {
 	type IProductsRepository,
 	ProductsRepository,
 } from '../../domain/repositories/product.repository.js'
-import { ResourceNotFoundError } from './errors/resource-not-found.error.js'
 
 interface UpdateProductUseCaseRequest {
 	productId: string
