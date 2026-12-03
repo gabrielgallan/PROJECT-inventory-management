@@ -11,13 +11,35 @@ export interface StockMovementEntityProps {
 }
 
 export enum StockMovementType {
-	STOCK_IN,
-	STOCK_OUT,
-	ORDER_PLACED,
-	ORDER_CANCELED,
+	STOCK_IN = 'STOCK_IN',
+	STOCK_OUT = 'STOCK_OUT',
+	ORDER_PLACED = 'ORDER_PLACED',
+	ORDER_CANCELED = 'ORDER_CANCELED',
 }
 
 export class StockMovementEntity extends Entity<StockMovementEntityProps> {
+	get stockId() {
+		return this.props.stockId
+	}
+
+	get orderId() {
+		return this.props.orderId
+	}
+
+	get type() {
+		return this.props.type
+	}
+	get quantity() {
+		return this.props.quantity
+	}
+	get reason() {
+		return this.props.reason
+	}
+
+	get createdAt() {
+		return this.props.createdAt
+	}
+
 	static create(
 		props: Optional<
 			StockMovementEntityProps,

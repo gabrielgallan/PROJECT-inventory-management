@@ -18,4 +18,4 @@ export interface IProductsRepository {
 	save(product: ProductEntity): Promise<ProductEntity>
 }
 
-export const ProductsRepository = Symbol.for('product:IProductRepository')
+export const ProductsRepository = Symbol.for('products:IProductRepository')

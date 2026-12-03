@@ -1,9 +1,14 @@
+import { PaginationParams } from '../../../../common/types/pagination.js'
 import { StockMovementEntity } from '../entities/stock-movement.entity.js'
 
 export interface IStockMovementRepository {
 	create(stockMovement: StockMovementEntity): Promise<StockMovementEntity>
+	findManyByStockId(
+		pagination: PaginationParams,
+		stockId: string,
+	): Promise<StockMovementEntity[]>
 }
 
 export const StockMovementRepository = Symbol.for(
-	'stockMovement:IStockMovementRepository',
+	'inventory:IStockMovementRepository',
 )

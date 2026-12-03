@@ -9,6 +9,21 @@ export interface StockEntityProps {
 }
 
 export class StockEntity extends Entity<StockEntityProps> {
+	get productId() {
+		return this.props.productId
+	}
+
+	get quantity() {
+		return this.props.quantity
+	}
+
+	get createdAt() {
+		return this.props.createdAt
+	}
+	get updatedAt() {
+		return this.props.updatedAt
+	}
+
 	static create(
 		props: Optional<StockEntityProps, 'quantity' | 'createdAt' | 'updatedAt'>,
 		id?: string,
