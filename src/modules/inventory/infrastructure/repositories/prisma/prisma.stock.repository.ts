@@ -15,4 +15,47 @@ export class PrismaStockRepository implements IStockRepository {
 
 		return PrismaStockMapper.toDomain(prismaStock)
 	}
+
+	async findByProductId(productId: string): Promise<StockEntity | null> {
+		const stock = await this.prismaService.stock.findUnique({
+			where: {
+				productId,
+			},
+		})
+
+		if (!stock) return null
+
+		return PrismaStockMapper.toDomain(stock)
+	}
+
+	async decrease(stockId: string, quantity: number): Promise<boolean> {
+		const { count } = await this.prismaService.stock.updateMany({
+			where: {
+				id: stockId,
+				quantity: {
+					gte: quantity,
+				},
+			},
+			data: {
+				quantity: {
+					decrement: quantity,
+				},
+			},
+		})
+
+		return count === 1
+	}
+
+	async increase(stockId: string, quantity: number): Promise<void> {
+		await this.prismaService.stock.update({
+			where: {
+				id: stockId,
+			},
+			data: {
+				quantity: {
+					increment: quantity,
+				},
+			},
+		})
+	}
 }
