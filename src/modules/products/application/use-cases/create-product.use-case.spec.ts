@@ -1,21 +1,30 @@
 import { MockUnitOfWork } from '../../../../../test/unit/mocks/mock.unit-of-work.js'
+import { IUnitOfWork } from '../../../../common/domain/unit-of-work.js'
 import { StockService } from '../../../inventory/application/services/stock.service.js'
 import { InMemoryStockRepository } from '../../../inventory/infrastructure/repositories/in-memory/in-memory.stock.repository.js'
+import { InMemoryStockMovementRepository } from '../../../inventory/infrastructure/repositories/in-memory/in-memory.stock-movement.repository.js'
 import { InMemoryProductsRepository } from '../../infrastructure/repositories/in-memory.products.repository.js'
+import { ProductAlreadyRegisteredError } from '../errors/product-already-registered.error.js'
 import { CreateProductUseCase } from './create-product.use-case.js'
-import { ProductAlreadyRegisteredError } from './errors/product-already-registered.error.js'
 
 let productsRepository: InMemoryProductsRepository
 let stockRepository: InMemoryStockRepository
+let stockMovementRepository: InMemoryStockMovementRepository
+let unitOfWork: IUnitOfWork
 let sut: CreateProductUseCase
 
 describe('[USE CASE] Create product', () => {
 	beforeEach(() => {
 		productsRepository = new InMemoryProductsRepository()
 		stockRepository = new InMemoryStockRepository()
+		stockMovementRepository = new InMemoryStockMovementRepository()
+		unitOfWork = new MockUnitOfWork()
 
-		const stockService = new StockService(stockRepository)
-		const unitOfWork = new MockUnitOfWork()
+		const stockService = new StockService(
+			stockRepository,
+			stockMovementRepository,
+			unitOfWork,
+		)
 
 		sut = new CreateProductUseCase(productsRepository, stockService, unitOfWork)
 	})

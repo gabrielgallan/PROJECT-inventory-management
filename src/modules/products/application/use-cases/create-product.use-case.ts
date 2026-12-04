@@ -10,7 +10,7 @@ import {
 	type IProductsRepository,
 	ProductsRepository,
 } from '../../domain/repositories/product.repository.js'
-import { ProductAlreadyRegisteredError } from './errors/product-already-registered.error.js'
+import { ProductAlreadyRegisteredError } from '../errors/product-already-registered.error.js'
 
 interface CreateProductUseCaseRequest {
 	sku: string

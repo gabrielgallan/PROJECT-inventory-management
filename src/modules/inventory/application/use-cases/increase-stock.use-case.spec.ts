@@ -4,6 +4,7 @@ import { IUnitOfWork } from '../../../../common/domain/unit-of-work.js'
 import { StockEntity } from '../../domain/entities/stock.entity.js'
 import { InMemoryStockRepository } from '../../infrastructure/repositories/in-memory/in-memory.stock.repository.js'
 import { InMemoryStockMovementRepository } from '../../infrastructure/repositories/in-memory/in-memory.stock-movement.repository.js'
+import { StockService } from '../services/stock.service.js'
 import { IncreaseStockUseCase } from './increase-stock.use-case.js'
 
 let sut: IncreaseStockUseCase
@@ -17,11 +18,13 @@ describe('[USE CASE] Increase stock', () => {
 		stockMovementRepository = new InMemoryStockMovementRepository()
 		unitOfWork = new MockUnitOfWork()
 
-		sut = new IncreaseStockUseCase(
+		const stockService = new StockService(
 			stockRepository,
 			stockMovementRepository,
 			unitOfWork,
 		)
+
+		sut = new IncreaseStockUseCase(stockService)
 	})
 
 	it('should increase a product stock', async () => {
