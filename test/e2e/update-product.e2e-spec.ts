@@ -3,8 +3,8 @@ import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { AppModule } from '../../src/app.module.js'
 import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
-import { createDSL, type DSL } from '../dsl/dsl.factory.js'
-import { databaseTestsHelper } from '../helpers/database.helper.js'
+import { createDSL, type DSL } from './dsl/dsl.factory.js'
+import { databaseTestsHelper } from './helpers/database.helper.js'
 
 describe('[PATCH] /v1/products/:productId', () => {
 	let app: INestApplication

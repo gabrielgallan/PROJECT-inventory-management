@@ -1,6 +1,6 @@
-import type { DecreaseStockDto } from '../../src/modules/inventory/presentation/dto/decrease-stock.dto.js'
-import type { IncreaseStockDto } from '../../src/modules/inventory/presentation/dto/increase-stock.dto.js'
-import type { ListStockMovementsDto } from '../../src/modules/inventory/presentation/dto/list-stock-movements.dto.js'
+import type { DecreaseStockDto } from '../../../src/modules/inventory/presentation/dto/decrease-stock.dto.js'
+import type { IncreaseStockDto } from '../../../src/modules/inventory/presentation/dto/increase-stock.dto.js'
+import type { ListStockMovementsDto } from '../../../src/modules/inventory/presentation/dto/list-stock-movements.dto.js'
 import { AbstractDSL } from './abstract.dsl.js'
 
 export class StocksDSL extends AbstractDSL {

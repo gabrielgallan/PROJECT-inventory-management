@@ -4,8 +4,8 @@ import { Test } from '@nestjs/testing'
 import { AppModule } from '../../src/app.module.js'
 import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
 import type { ListStockMovementsDto } from '../../src/modules/inventory/presentation/dto/list-stock-movements.dto.js'
-import { createDSL, type DSL } from '../dsl/dsl.factory.js'
-import { databaseTestsHelper } from '../helpers/database.helper.js'
+import { createDSL, type DSL } from './dsl/dsl.factory.js'
+import { databaseTestsHelper } from './helpers/database.helper.js'
 
 describe('[GET] /v1/stocks/:productId/movements', () => {
 	let app: INestApplication
