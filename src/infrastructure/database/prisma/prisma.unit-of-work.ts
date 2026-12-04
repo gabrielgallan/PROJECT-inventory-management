@@ -15,8 +15,14 @@ export class PrismaUnitOfWork implements IUnitOfWork {
 			return operation()
 		}
 
-		return this.prisma.$transaction(async (tx) => {
-			return this.context.run(tx, operation)
-		})
+		return this.prisma.$transaction(
+			async (tx) => {
+				return this.context.run(tx, operation)
+			},
+			{
+				maxWait: 15_000,
+				timeout: 10_000,
+			},
+		)
 	}
 }

@@ -2,17 +2,26 @@ import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { EnvService } from '../../env/env.service.js'
 import { PrismaClient } from './client/client.js'
+import { TransactionClient } from './client/internal/prismaNamespace.js'
+import { TransactionContext } from './transaction-context.js'
 
 @Injectable()
 export class PrismaService
 	extends PrismaClient
 	implements OnModuleInit, OnModuleDestroy
 {
-	constructor(env: EnvService) {
+	constructor(
+		env: EnvService,
+		private context: TransactionContext,
+	) {
 		super({
 			adapter: new PrismaPg({ connectionString: env.get('DATABASE_URL') }),
 			log: env.get('NODE_ENV') === 'dev' ? ['query', 'error'] : ['error'],
 		})
+	}
+
+	client(): PrismaClient | TransactionClient {
+		return this.context.current ?? this
 	}
 
 	async onModuleInit() {

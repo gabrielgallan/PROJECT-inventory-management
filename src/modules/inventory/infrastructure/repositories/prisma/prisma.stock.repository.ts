@@ -9,7 +9,7 @@ export class PrismaStockRepository implements IStockRepository {
 	constructor(private prismaService: PrismaService) {}
 
 	async create(stock: StockEntity): Promise<StockEntity> {
-		const prismaStock = await this.prismaService.stock.create({
+		const prismaStock = await this.prismaService.client().stock.create({
 			data: PrismaStockMapper.toPrisma(stock),
 		})
 
@@ -17,7 +17,7 @@ export class PrismaStockRepository implements IStockRepository {
 	}
 
 	async findByProductId(productId: string): Promise<StockEntity | null> {
-		const stock = await this.prismaService.stock.findUnique({
+		const stock = await this.prismaService.client().stock.findUnique({
 			where: {
 				productId,
 			},
@@ -29,7 +29,7 @@ export class PrismaStockRepository implements IStockRepository {
 	}
 
 	async decrease(stockId: string, quantity: number): Promise<boolean> {
-		const { count } = await this.prismaService.stock.updateMany({
+		const { count } = await this.prismaService.client().stock.updateMany({
 			where: {
 				id: stockId,
 				quantity: {
@@ -47,7 +47,7 @@ export class PrismaStockRepository implements IStockRepository {
 	}
 
 	async increase(stockId: string, quantity: number): Promise<void> {
-		await this.prismaService.stock.update({
+		await this.prismaService.client().stock.update({
 			where: {
 				id: stockId,
 			},

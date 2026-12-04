@@ -12,7 +12,7 @@ export class PrismaStockMovementRepository implements IStockMovementRepository {
 	async create(
 		stockMovement: StockMovementEntity,
 	): Promise<StockMovementEntity> {
-		const persisted = await this.prismaService.stockMovement.create({
+		const persisted = await this.prismaService.client().stockMovement.create({
 			data: PrismaStockMovementMapper.toPrisma(stockMovement),
 		})
 
@@ -23,14 +23,16 @@ export class PrismaStockMovementRepository implements IStockMovementRepository {
 		{ page, limit }: PaginationParams,
 		stockId: string,
 	): Promise<StockMovementEntity[]> {
-		const stockMovements = await this.prismaService.stockMovement.findMany({
-			where: {
-				stockId,
-			},
-			orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-			skip: (page - 1) * limit,
-			take: limit,
-		})
+		const stockMovements = await this.prismaService
+			.client()
+			.stockMovement.findMany({
+				where: {
+					stockId,
+				},
+				orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+				skip: (page - 1) * limit,
+				take: limit,
+			})
 
 		return stockMovements.map(PrismaStockMovementMapper.toDomain)
 	}
