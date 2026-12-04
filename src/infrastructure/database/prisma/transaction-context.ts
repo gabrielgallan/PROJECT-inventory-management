@@ -16,4 +16,8 @@ export class TransactionContext {
 	): Promise<T> {
 		return this.storage.run(transaction, operation)
 	}
+
+	isActive(): boolean {
+		return this.storage.getStore() !== undefined
+	}
 }
