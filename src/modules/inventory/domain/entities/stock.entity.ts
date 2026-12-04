@@ -33,7 +33,7 @@ export class StockEntity extends Entity<StockEntityProps> {
 				...props,
 				quantity: props.quantity ?? 0,
 				createdAt: props.createdAt ?? new Date(),
-				updatedAt: props.createdAt ?? new Date(),
+				updatedAt: props.updatedAt ?? new Date(),
 			},
 			id,
 		)
