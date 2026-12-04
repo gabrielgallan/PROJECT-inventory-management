@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 import { DatabaseModule } from '../../infrastructure/database/database.module.js'
+import { InventoryModule } from '../inventory/inventory.module.js'
 import { ProductsService } from './application/services/products.service.js'
 import { ActivateProductUseCase } from './application/use-cases/activate-product.use-case.js'
 import { CreateProductUseCase } from './application/use-cases/create-product.use-case.js'
@@ -12,14 +13,13 @@ import { PrismaProductsRepository } from './infrastructure/repositories/prisma.p
 import { ProductsController } from './presentation/products.controller.js'
 
 @Module({
-	imports: [DatabaseModule],
+	imports: [DatabaseModule, InventoryModule],
 	controllers: [ProductsController],
 	providers: [
 		{
 			provide: ProductsRepository,
 			useClass: PrismaProductsRepository,
 		},
-
 		ProductsService,
 		CreateProductUseCase,
 		GetProductUseCase,

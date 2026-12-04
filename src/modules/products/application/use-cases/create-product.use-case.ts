@@ -1,4 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common'
+import {
+	type IUnitOfWork,
+	UnitOfWork,
+} from '../../../../common/domain/unit-of-work.js'
+import { StockService } from '../../../inventory/application/services/stock.service.js'
 import { ProductEntity } from '../../domain/entities/product.entity.js'
 import { Sku } from '../../domain/entities/sku.vo.js'
 import {
@@ -23,6 +28,12 @@ export class CreateProductUseCase {
 	constructor(
 		@Inject(ProductsRepository)
 		private productsRepository: IProductsRepository,
+
+		@Inject(StockService)
+		private stockService: StockService,
+
+		@Inject(UnitOfWork)
+		private unitOfWork: IUnitOfWork,
 	) {}
 
 	async execute({
@@ -31,25 +42,31 @@ export class CreateProductUseCase {
 		description,
 		price,
 	}: CreateProductUseCaseRequest): Promise<CreateProductUseCaseResponse> {
-		const productWithSameSku = await this.productsRepository.findOneBySku(
-			Sku.create(sku).toString(),
-		)
+		const productSku = Sku.create(sku)
 
-		if (productWithSameSku) {
-			throw new ProductAlreadyRegisteredError()
-		}
+		return this.unitOfWork.execute(async () => {
+			const productWithSameSku = await this.productsRepository.findOneBySku(
+				productSku.toString(),
+			)
 
-		const product = ProductEntity.create({
-			sku: Sku.create(sku),
-			name,
-			description,
-			price,
+			if (productWithSameSku) {
+				throw new ProductAlreadyRegisteredError()
+			}
+
+			const product = ProductEntity.create({
+				sku: productSku,
+				name,
+				description,
+				price,
+			})
+
+			await this.productsRepository.create(product)
+
+			await this.stockService.initializeStock(product.id)
+
+			return {
+				product,
+			}
 		})
-
-		await this.productsRepository.create(product)
-
-		return {
-			product,
-		}
 	}
 }

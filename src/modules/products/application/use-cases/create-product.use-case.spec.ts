@@ -1,15 +1,23 @@
+import { MockUnitOfWork } from '../../../../../test/unit/mocks/mock.unit-of-work.js'
+import { StockService } from '../../../inventory/application/services/stock.service.js'
+import { InMemoryStockRepository } from '../../../inventory/infrastructure/repositories/in-memory/in-memory.stock.repository.js'
 import { InMemoryProductsRepository } from '../../infrastructure/repositories/in-memory.products.repository.js'
 import { CreateProductUseCase } from './create-product.use-case.js'
 import { ProductAlreadyRegisteredError } from './errors/product-already-registered.error.js'
 
 let productsRepository: InMemoryProductsRepository
+let stockRepository: InMemoryStockRepository
 let sut: CreateProductUseCase
 
 describe('[USE CASE] Create product', () => {
 	beforeEach(() => {
 		productsRepository = new InMemoryProductsRepository()
+		stockRepository = new InMemoryStockRepository()
 
-		sut = new CreateProductUseCase(productsRepository)
+		const stockService = new StockService(stockRepository)
+		const unitOfWork = new MockUnitOfWork()
+
+		sut = new CreateProductUseCase(productsRepository, stockService, unitOfWork)
 	})
 
 	it('should be able to create a product', async () => {
@@ -30,6 +38,12 @@ describe('[USE CASE] Create product', () => {
 		expect(product.price).toBe(150_000)
 		expect(product.createdAt).toEqual(expect.any(Date))
 		expect(product.updatedAt).toEqual(expect.any(Date))
+
+		const stock = await stockRepository.findByProductId(product.id)
+
+		expect(stock).not.toBeNull()
+		expect(stock?.quantity).toBe(0)
+		expect(stockRepository.items).toHaveLength(1)
 	})
 
 	it("should'n be able to create a product with a SKU already registered", async () => {
@@ -46,5 +60,7 @@ describe('[USE CASE] Create product', () => {
 				price: 150_000,
 			}),
 		).rejects.toThrow(ProductAlreadyRegisteredError)
+
+		expect(stockRepository.items).toHaveLength(1)
 	})
 })
