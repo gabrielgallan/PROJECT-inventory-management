@@ -107,12 +107,14 @@ describe('[USE CASE] Cancel order', () => {
 			stockId: stock.id,
 			quantity: 2,
 			type: StockMovementType.ORDER_CANCELED,
+			orderId: order.id,
 			reason: 'Customer requested cancellation',
 		})
 		expect(stockMovementRepository.items[1]).toMatchObject({
 			stockId: secondStock.id,
 			quantity: 3,
 			type: StockMovementType.ORDER_CANCELED,
+			orderId: order.id,
 			reason: 'Customer requested cancellation',
 		})
 	})

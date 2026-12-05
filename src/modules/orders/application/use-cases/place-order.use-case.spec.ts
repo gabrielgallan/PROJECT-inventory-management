@@ -117,11 +117,13 @@ describe('[USE CASE] Place order', () => {
 			stockId: first.stock.id,
 			quantity: 2,
 			type: StockMovementType.ORDER_PLACED,
+			orderId: order.id,
 		})
 		expect(stockMovementRepository.items[1]).toMatchObject({
 			stockId: second.stock.id,
 			quantity: 3,
 			type: StockMovementType.ORDER_PLACED,
+			orderId: order.id,
 		})
 	})
 
