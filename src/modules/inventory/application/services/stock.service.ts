@@ -20,19 +20,23 @@ import {
 import { InsufficientStockError } from '../errors/insufficient-stock.error.js'
 import { InvalidQuantityInputError } from '../errors/invalid-quantity-input.error.js'
 
-interface DecreaseStockInput {
+interface StockChangeInput {
 	productId: string
 	quantity: number
 	reason?: string
-	type: StockMovementType
 }
 
-interface IncreaseStockInput {
-	productId: string
-	quantity: number
-	reason?: string
-	type: StockMovementType
-}
+type DecreaseStockInput = StockChangeInput &
+	(
+		| { type: StockMovementType.STOCK_OUT; orderId?: never }
+		| { type: StockMovementType.ORDER_PLACED; orderId: string }
+	)
+
+type IncreaseStockInput = StockChangeInput &
+	(
+		| { type: StockMovementType.STOCK_IN; orderId?: never }
+		| { type: StockMovementType.ORDER_CANCELED; orderId: string }
+	)
 
 @Injectable()
 export class StockService {
@@ -60,6 +64,7 @@ export class StockService {
 		quantity,
 		reason,
 		type,
+		orderId,
 	}: DecreaseStockInput) {
 		if (!Number.isInteger(quantity) || quantity <= 0) {
 			throw new InvalidQuantityInputError()
@@ -81,6 +86,7 @@ export class StockService {
 			await this.stockMovementRepository.create(
 				StockMovementEntity.create({
 					stockId: stock.id,
+					orderId: orderId ?? null,
 					quantity,
 					type,
 					reason,
@@ -94,6 +100,7 @@ export class StockService {
 		quantity,
 		type,
 		reason,
+		orderId,
 	}: IncreaseStockInput) {
 		if (!Number.isInteger(quantity) || quantity <= 0) {
 			throw new InvalidQuantityInputError()
@@ -111,6 +118,7 @@ export class StockService {
 			await this.stockMovementRepository.create(
 				StockMovementEntity.create({
 					stockId: stock.id,
+					orderId: orderId ?? null,
 					quantity,
 					type,
 					reason,

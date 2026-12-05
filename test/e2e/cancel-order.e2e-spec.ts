@@ -71,6 +71,7 @@ describe('[PATCH] /v1/orders/:orderId/cancel', () => {
 			expect(cancellations).toHaveLength(1)
 			expect(cancellations[0]).toMatchObject({
 				stockId: stock.id,
+				orderId: order.id,
 				quantity: item.quantity,
 				reason,
 			})

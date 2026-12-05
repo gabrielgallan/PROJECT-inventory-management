@@ -132,6 +132,7 @@ describe('[POST] /v1/orders', () => {
 			expect(orderMovements).toHaveLength(1)
 			expect(orderMovements[0]).toMatchObject({
 				stockId: stock.id,
+				orderId: order.id,
 				quantity: orderedQuantity,
 			})
 		}
@@ -144,6 +145,52 @@ describe('[POST] /v1/orders', () => {
 		})
 		expect(retrievedOrder.body.items).toEqual(
 			expect.arrayContaining(order.items),
+		)
+	})
+
+	it('[CONCURRENCY] should allow only one order for the last unit', async () => {
+		const product = await createProductWithStock(
+			{ name: 'Monitor LG', sku: 'MON-LAST-001', price: 89_900 },
+			1,
+		)
+		const input = { items: [{ productId: product.id, quantity: 1 }] }
+		const [first, second] = await Promise.all([
+			dsl.orders.placeOrder(input),
+			dsl.orders.placeOrder(input),
+		])
+		const [created, rejected] =
+			first.status === 201 ? [first, second] : [second, first]
+
+		expect([created.status, rejected.status]).toEqual([201, 409])
+		expect(rejected.body).toMatchObject({
+			message: 'Insufficient stock quantity!',
+		})
+
+		expect(await prisma.order.count()).toBe(1)
+		const order = await prisma.order.findUniqueOrThrow({
+			where: { id: created.body.id },
+			include: { items: true },
+		})
+		expect(order.status).toBe('CONFIRMED')
+		expect(order.items).toHaveLength(1)
+		expect(order.items[0]).toMatchObject({ productId: product.id, quantity: 1 })
+
+		const stock = await prisma.stock.findUniqueOrThrow({
+			where: { productId: product.id },
+			include: { stockMovements: { where: { type: 'ORDER_PLACED' } } },
+		})
+		expect(stock.quantity).toBe(0)
+		expect(stock.stockMovements).toHaveLength(1)
+		expect(stock.stockMovements[0]).toMatchObject({
+			quantity: 1,
+			orderId: order.id,
+		})
+
+		const movements = await dsl.stocks
+			.listStockMovements(product.id)
+			.expect(200)
+		expect(movements.body).toContainEqual(
+			expect.objectContaining({ type: 'ORDER_PLACED', orderId: order.id }),
 		)
 	})
 

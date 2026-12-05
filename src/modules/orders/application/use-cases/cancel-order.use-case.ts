@@ -44,6 +44,7 @@ export class CancelOrderUseCase {
 					productId: item.productId,
 					quantity: item.quantity,
 					type: StockMovementType.ORDER_CANCELED,
+					orderId: order.id,
 					reason,
 				})
 			}

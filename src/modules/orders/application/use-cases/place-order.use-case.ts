@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { Inject, Injectable } from '@nestjs/common'
 import { ProductUnavailableError } from '../../../../common/domain/errors/product-unavailable.error.js'
 import {
@@ -50,6 +51,7 @@ export class PlaceOrderUseCase {
 		}
 
 		return this.unitOfWork.execute(async () => {
+			const orderId = randomUUID()
 			const orderItems: OrderItemEntity[] = []
 
 			for (const item of items) {
@@ -63,6 +65,7 @@ export class PlaceOrderUseCase {
 					productId: item.productId,
 					quantity: item.quantity,
 					type: StockMovementType.ORDER_PLACED,
+					orderId,
 				})
 
 				orderItems.push(
@@ -74,9 +77,7 @@ export class PlaceOrderUseCase {
 				)
 			}
 
-			const order = OrderEntity.create({
-				items: orderItems,
-			})
+			const order = OrderEntity.create({ items: orderItems }, orderId)
 
 			await this.ordersRepository.create(order)
 
