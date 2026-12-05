@@ -6,7 +6,7 @@ export const databaseTestsHelper = {
 
 async function cleanupDatabase(prisma: PrismaService) {
 	await prisma.$executeRaw`
-		TRUNCATE TABLE products, stocks, stocks_mevements
+		TRUNCATE TABLE order_items, orders, stock_movements, stocks, products
 		RESTART IDENTITY CASCADE
 	`
 }

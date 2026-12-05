@@ -150,10 +150,10 @@ Responsible for order creation, retrieval, and cancellation, including their cor
 
 ### Functional Requirements
 
-- [ ] **FR-12 — CreateOrder:** register an order and deduct the stock of its associated products.
-- [ ] **FR-13 — CancelOrder:** cancel an order and restore the corresponding stock quantities.
-- [ ] **FR-14 — GetOrder:** retrieve order details and associated items.
-- [ ] **FR-15 — ListOrders:** list orders with pagination and filtering support.
+- [x] **FR-12 — CreateOrder:** register an order and deduct the stock of its associated products.
+- [x] **FR-13 — CancelOrder:** cancel an order and restore the corresponding stock quantities.
+- [x] **FR-14 — GetOrder:** retrieve order details and associated items.
+- [x] **FR-15 — ListOrders:** list orders with pagination and filtering support.
 
 ### Business Rules
 
@@ -219,3 +219,40 @@ Unit prices and the total order amount must be determined by the system, not by 
 
 - ADR-001 - Adopt **Modular Monolith Architecture** decomposed by Business Capability
 - ADR-002 - Use **Atomic Conditional Update** for stock concurrency control
+
+## 7. Recommended Test Scenarios
+
+### Products
+
+- [ ] Prevent duplicate SKUs under concurrent registrations.
+- [ ] Roll back product creation if stock initialization fails.
+- [ ] Prevent duplicate stock records during product registration.
+
+### Inventory
+
+- [ ] Execute two concurrent outflows against one available unit.
+- [ ] Execute 100 concurrent outflows against 10 available units.
+- [ ] Prevent lost updates during concurrent stock inflows.
+- [ ] Preserve stock consistency during concurrent inflows and outflows.
+- [ ] Roll back stock changes if movement registration fails.
+- [ ] Prevent movement registration for failed stock operations.
+- [ ] Ensure stock quantity matches its movement history.
+
+### Orders
+
+- [ ] Prevent overselling during concurrent order creation.
+- [ ] Roll back order creation if any item has insufficient stock.
+- [ ] Roll back stock deductions if order persistence fails.
+- [ ] Prevent duplicate stock restoration during concurrent cancellations.
+- [ ] Roll back order cancellation if stock restoration fails.
+- [ ] Preserve order prices after product price changes.
+- [ ] Ensure order-related movements reference their respective orders.
+
+### Transactional Resilience
+
+- [ ] Retry transactions after transient failures.
+- [ ] Respect the maximum retry attempts.
+- [ ] Prevent retries for non-retryable errors.
+- [ ] Prevent duplicate records and movements during retries.
+- [ ] Validate Exponential Backoff and Jitter behavior.
+- [ ] Preserve atomicity across nested transactional operations.

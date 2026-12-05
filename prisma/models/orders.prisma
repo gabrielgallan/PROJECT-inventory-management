@@ -1,0 +1,30 @@
+model Order {
+  id          String      @id @default(uuid())
+  status      OrderStatus @default(CONFIRMED)
+  total       Int
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  canceledAt  DateTime?   @map("canceled_at")
+
+  items       OrderItem[]
+
+  @@map("orders")
+}
+
+enum OrderStatus {
+  CONFIRMED
+  CANCELED
+}
+
+model OrderItem {
+  id          String @id @default(uuid())
+  productId   String @map("product_id")
+  quantity    Int
+  unitPrice   Int    @map("unit_price")
+
+  order       Order  @relation(fields: [orderId], references: [id])
+  orderId     String @map("order_id")
+
+  @@index([orderId])
+  @@map("order_items")
+}

@@ -1,0 +1,26 @@
+import type { PlaceOrderDto } from '../../../src/modules/orders/presentation/dto/place-order.dto.js'
+import { AbstractDSL } from './abstract.dsl.js'
+
+export class OrdersDSL extends AbstractDSL {
+	placeOrder(placeOrderDto: PlaceOrderDto) {
+		return this.req().post('/v1/orders').set(this.headers).send(placeOrderDto)
+	}
+
+	getOrder(orderId: string) {
+		return this.req().get(`/v1/orders/${orderId}`).set(this.headers)
+	}
+
+	listOrders(query: Partial<ListOrdersDto> = {}) {
+		return this.req().get('/v1/orders').set(this.headers).query(query)
+	}
+
+	cancelOrder(orderId: string, cancelOrderDto: CancelOrderDto = {}) {
+		return this.req()
+			.patch(`/v1/orders/${orderId}/cancel`)
+			.set(this.headers)
+			.send(cancelOrderDto)
+	}
+}
+
+import type { CancelOrderDto } from '../../../src/modules/orders/presentation/dto/cancel-order.dto.js'
+import type { ListOrdersDto } from '../../../src/modules/orders/presentation/dto/list-orders.dto.js'
