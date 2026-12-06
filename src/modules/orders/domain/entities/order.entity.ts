@@ -9,6 +9,7 @@ export enum OrderStatus {
 }
 
 export interface OrderEntityProps {
+	idempotencyKey: string
 	status: OrderStatus
 	total: number
 	items: OrderItemEntity[]
@@ -18,6 +19,10 @@ export interface OrderEntityProps {
 }
 
 export class OrderEntity extends AggregateRoot<OrderEntityProps> {
+	get idempotencyKey() {
+		return this.props.idempotencyKey
+	}
+
 	get status() {
 		return this.props.status
 	}

@@ -8,6 +8,7 @@ export class PrismaOrdersMapper {
 	static toDomain(persisted: PersistedOrder): OrderEntity {
 		return OrderEntity.create(
 			{
+				idempotencyKey: persisted.idempotencyKey,
 				status: persisted.status as OrderStatus,
 				total: persisted.total,
 				items: persisted.items.map(PrismaOrderItemMapper.toDomain),
@@ -22,6 +23,7 @@ export class PrismaOrdersMapper {
 	static toPrisma(order: OrderEntity): Prisma.OrderCreateInput {
 		return {
 			id: order.id,
+			idempotencyKey: order.idempotencyKey,
 			status: order.status,
 			total: order.total,
 			createdAt: order.createdAt,
