@@ -1,18 +1,25 @@
 name: inventory-management
 
 services:
-    postgres:
-        container_name: ims-postgres
-        image: bitnami/postgresql
-        restart: unless-stopped
-        ports:
-            - "5432:5432"
-        environment:
-            POSTGRESQL_USERNAME: docker
-            POSTGRESQL_PASSWORD: docker
-            POSTGRESQL_DATABASE: ims
-        healthcheck:
-            test: ["CMD-SHELL", "pg_isready -U docker -d ims"]
-            interval: 2s
-            timeout: 5s
-            retries: 10
+  postgres:
+    container_name: ims-postgres
+    image: bitnami/postgresql
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRESQL_USERNAME: docker
+      POSTGRESQL_PASSWORD: docker
+      POSTGRESQL_DATABASE: ims
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docker -d ims"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    container_name: ims-redis
+    image: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"

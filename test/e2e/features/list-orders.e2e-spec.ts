@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { AppModule } from '../../src/app.module.js'
-import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
-import { createDSL, type DSL } from './dsl/dsl.factory.js'
-import { databaseTestsHelper } from './helpers/database.helper.js'
+import { AppModule } from '../../../src/app.module.js'
+import { PrismaService } from '../../../src/infrastructure/database/prisma/prisma.service.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
+import { databaseTestsHelper } from '../helpers/database.helper.js'
 
 describe('[GET] /v1/orders', () => {
 	let app: INestApplication
@@ -40,6 +40,7 @@ describe('[GET] /v1/orders', () => {
 			await prisma.order.create({
 				data: {
 					id,
+					idempotencyKey: randomUUID(),
 					status: index === 0 ? 'CANCELED' : 'CONFIRMED',
 					total: 2_000,
 					createdAt: new Date('2026-01-01'),

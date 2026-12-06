@@ -1,18 +1,24 @@
 import { randomUUID } from 'node:crypto'
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { AppModule } from '../../src/app.module.js'
-import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
-import type { OrderDto } from '../../src/modules/orders/presentation/dto/order.dto.js'
-import type { PlaceOrderDto } from '../../src/modules/orders/presentation/dto/place-order.dto.js'
-import type { CreateProductDto } from '../../src/modules/products/presentation/dto/create-product.dto.js'
-import type { ProductDto } from '../../src/modules/products/presentation/dto/product.dto.js'
-import { createDSL, type DSL } from './dsl/dsl.factory.js'
-import { databaseTestsHelper } from './helpers/database.helper.js'
+import { AppModule } from '../../../src/app.module.js'
+import {
+	CacheService,
+	type ICacheService,
+} from '../../../src/infrastructure/cache/cache.interface.js'
+import { PrismaService } from '../../../src/infrastructure/database/prisma/prisma.service.js'
+import type { OrderDto } from '../../../src/modules/orders/presentation/dto/order.dto.js'
+import type { PlaceOrderDto } from '../../../src/modules/orders/presentation/dto/place-order.dto.js'
+import type { CreateProductDto } from '../../../src/modules/products/presentation/dto/create-product.dto.js'
+import type { ProductDto } from '../../../src/modules/products/presentation/dto/product.dto.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
+import { clearOrderIdempotencyCache } from '../helpers/cache.helper.js'
+import { databaseTestsHelper } from '../helpers/database.helper.js'
 
 describe('[POST] /v1/orders', () => {
 	let app: INestApplication
 	let prisma: PrismaService
+	let cache: ICacheService
 	let dsl: DSL
 
 	beforeAll(async () => {
@@ -23,6 +29,7 @@ describe('[POST] /v1/orders', () => {
 		app = moduleRef.createNestApplication()
 		dsl = createDSL(app)
 		prisma = moduleRef.get(PrismaService)
+		cache = moduleRef.get<ICacheService>(CacheService)
 
 		await app.init()
 	})
@@ -148,6 +155,48 @@ describe('[POST] /v1/orders', () => {
 		)
 	})
 
+	it('[IDEMPOTENCY] should replay an order through cache and database without deducting stock again', async () => {
+		const product = await createProductWithStock(
+			{ name: 'Monitor LG', sku: 'MON-IDEMPOTENCY-001', price: 89_900 },
+			10,
+		)
+		const input = { items: [{ productId: product.id, quantity: 2 }] }
+		const idempotencyKey = randomUUID()
+		const options = { idempotencyKey }
+
+		try {
+			const first = await dsl.orders.placeOrder(input, options).expect(201)
+			expect(
+				await cache.get(`idempotency:POST:/v1/orders:${idempotencyKey}`),
+			).not.toBeNull()
+			const cached = await dsl.orders.placeOrder(input, options).expect(201)
+			expect(cached.body).toEqual(first.body)
+
+			await clearOrderIdempotencyCache(cache, idempotencyKey)
+
+			const recovered = await dsl.orders.placeOrder(input, options).expect(201)
+			expect(recovered.body).toEqual(first.body)
+			expect(await prisma.order.count()).toBe(1)
+			expect(await prisma.orderItem.count()).toBe(1)
+			expect(
+				await prisma.order.findUniqueOrThrow({ where: { idempotencyKey } }),
+			).toMatchObject({ id: first.body.id })
+
+			const stock = await prisma.stock.findUniqueOrThrow({
+				where: { productId: product.id },
+				include: { stockMovements: { where: { type: 'ORDER_PLACED' } } },
+			})
+			expect(stock.quantity).toBe(8)
+			expect(stock.stockMovements).toHaveLength(1)
+			expect(stock.stockMovements[0]).toMatchObject({
+				orderId: first.body.id,
+				quantity: 2,
+			})
+		} finally {
+			await clearOrderIdempotencyCache(cache, idempotencyKey)
+		}
+	})
+
 	it('[CONCURRENCY] should allow only one order for the last unit', async () => {
 		const product = await createProductWithStock(
 			{ name: 'Monitor LG', sku: 'MON-LAST-001', price: 89_900 },
@@ -155,8 +204,8 @@ describe('[POST] /v1/orders', () => {
 		)
 		const input = { items: [{ productId: product.id, quantity: 1 }] }
 		const [first, second] = await Promise.all([
-			dsl.orders.placeOrder(input),
-			dsl.orders.placeOrder(input),
+			dsl.orders.placeOrder(input, { idempotencyKey: randomUUID() }),
+			dsl.orders.placeOrder(input, { idempotencyKey: randomUUID() }),
 		])
 		const [created, rejected] =
 			first.status === 201 ? [first, second] : [second, first]

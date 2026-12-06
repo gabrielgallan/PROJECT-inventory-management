@@ -31,6 +31,19 @@ export class PrismaOrdersRepository implements IOrdersRepository {
 		return PrismaOrdersMapper.toDomain(order)
 	}
 
+	async findOneByIdempotencyKey(
+		idempotencyKey: string,
+	): Promise<OrderEntity | null> {
+		const order = await this.prismaService.client().order.findUnique({
+			where: { idempotencyKey },
+			include: { items: true },
+		})
+
+		if (!order) return null
+
+		return PrismaOrdersMapper.toDomain(order)
+	}
+
 	async findMany({ page, limit }: PaginationParams): Promise<OrderEntity[]> {
 		const orders = await this.prismaService.client().order.findMany({
 			include: { items: true },

@@ -18,6 +18,16 @@ export class InMemoryOrdersRepository implements IOrdersRepository {
 		return order ?? null
 	}
 
+	async findOneByIdempotencyKey(
+		idempotencyKey: string,
+	): Promise<OrderEntity | null> {
+		const order = this.items.find(
+			(item) => item.idempotencyKey === idempotencyKey,
+		)
+
+		return order ?? null
+	}
+
 	async cancel(order: OrderEntity): Promise<void> {
 		const storedOrder = this.items.find((item) => item.id === order.id)
 

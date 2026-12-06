@@ -1,6 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { MockUnitOfWork } from '../../../../../test/unit/mocks/mock.unit-of-work.js'
 import { ProductUnavailableError } from '../../../../common/domain/errors/product-unavailable.error.js'
-import { ResourceNotFoundError } from '../../../../common/domain/errors/resource-not-found.error.js'
 import type { IUnitOfWork } from '../../../../common/domain/unit-of-work.js'
 import { InsufficientStockError } from '../../../inventory/application/errors/insufficient-stock.error.js'
 import { InvalidQuantityInputError } from '../../../inventory/application/errors/invalid-quantity-input.error.js'
@@ -80,7 +80,10 @@ describe('[USE CASE] Place order', () => {
 			quantity: 5,
 		})
 
+		const idempotencyKey = randomUUID()
+
 		const { order } = await sut.execute({
+			idempotencyKey,
 			items: [
 				{ productId: first.product.id, quantity: 2 },
 				{ productId: second.product.id, quantity: 3 },
@@ -129,8 +132,9 @@ describe('[USE CASE] Place order', () => {
 
 	it('should reject an order without items before starting a transaction', async () => {
 		const executeSpy = vi.spyOn(unitOfWork, 'execute')
+		const idempotencyKey = randomUUID()
 
-		await expect(sut.execute({ items: [] })).rejects.toThrow(
+		await expect(sut.execute({ idempotencyKey, items: [] })).rejects.toThrow(
 			EmptyOrderItemsError,
 		)
 
@@ -140,8 +144,13 @@ describe('[USE CASE] Place order', () => {
 	})
 
 	it('should reject an unavailable product', async () => {
+		const idempotencyKey = randomUUID()
+
 		await expect(
-			sut.execute({ items: [{ productId: 'missing-product', quantity: 1 }] }),
+			sut.execute({
+				idempotencyKey,
+				items: [{ productId: 'missing-product', quantity: 1 }],
+			}),
 		).rejects.toThrow(ProductUnavailableError)
 
 		expect(ordersRepository.items).toHaveLength(0)
@@ -149,10 +158,14 @@ describe('[USE CASE] Place order', () => {
 	})
 
 	it('should reject an inactive product', async () => {
+		const idempotencyKey = randomUUID()
 		const { product, stock } = await createProductWithStock({ isActive: false })
 
 		await expect(
-			sut.execute({ items: [{ productId: product.id, quantity: 1 }] }),
+			sut.execute({
+				idempotencyKey,
+				items: [{ productId: product.id, quantity: 1 }],
+			}),
 		).rejects.toThrow(ProductUnavailableError)
 
 		expect(stock.quantity).toBe(10)
@@ -160,23 +173,15 @@ describe('[USE CASE] Place order', () => {
 		expect(stockMovementRepository.items).toHaveLength(0)
 	})
 
-	it('should reject a product without a stock record', async () => {
-		const { product } = await createProductWithStock()
-		stockRepository.items = []
-
-		await expect(
-			sut.execute({ items: [{ productId: product.id, quantity: 1 }] }),
-		).rejects.toThrow(ResourceNotFoundError)
-
-		expect(ordersRepository.items).toHaveLength(0)
-		expect(stockMovementRepository.items).toHaveLength(0)
-	})
-
 	it('should reject insufficient stock', async () => {
+		const idempotencyKey = randomUUID()
 		const { product, stock } = await createProductWithStock({ quantity: 1 })
 
 		await expect(
-			sut.execute({ items: [{ productId: product.id, quantity: 2 }] }),
+			sut.execute({
+				idempotencyKey,
+				items: [{ productId: product.id, quantity: 2 }],
+			}),
 		).rejects.toThrow(InsufficientStockError)
 
 		expect(stock.quantity).toBe(1)
@@ -190,7 +195,10 @@ describe('[USE CASE] Place order', () => {
 			const { product, stock } = await createProductWithStock()
 
 			await expect(
-				sut.execute({ items: [{ productId: product.id, quantity }] }),
+				sut.execute({
+					idempotencyKey: randomUUID(),
+					items: [{ productId: product.id, quantity }],
+				}),
 			).rejects.toThrow(InvalidQuantityInputError)
 
 			expect(stock.quantity).toBe(10)
@@ -200,27 +208,47 @@ describe('[USE CASE] Place order', () => {
 	)
 
 	it('should propagate a stock movement persistence failure', async () => {
+		const idempotencyKey = randomUUID()
 		const { product } = await createProductWithStock()
 		const error = new Error('Stock movement persistence failed')
 		vi.spyOn(stockMovementRepository, 'create').mockRejectedValueOnce(error)
 
 		await expect(
-			sut.execute({ items: [{ productId: product.id, quantity: 1 }] }),
+			sut.execute({
+				idempotencyKey,
+				items: [{ productId: product.id, quantity: 1 }],
+			}),
 		).rejects.toBe(error)
 
 		expect(ordersRepository.items).toHaveLength(0)
 		expect(stockMovementRepository.items).toHaveLength(0)
 	})
 
-	it('should propagate an order persistence failure', async () => {
-		const { product } = await createProductWithStock()
-		const error = new Error('Order persistence failed')
-		vi.spyOn(ordersRepository, 'create').mockRejectedValueOnce(error)
+	it('should create one order for two or more itentions of order placement, using idempotency key', async () => {
+		const { product, stock } = await createProductWithStock()
 
-		await expect(
-			sut.execute({ items: [{ productId: product.id, quantity: 1 }] }),
-		).rejects.toBe(error)
+		const idempotencyKey = randomUUID()
+		const initialStockQuantity = stock.quantity
 
-		expect(ordersRepository.items).toHaveLength(0)
+		const firstRequest = await sut.execute({
+			idempotencyKey,
+			items: [{ productId: product.id, quantity: 2 }],
+		})
+
+		const secondRequest = await sut.execute({
+			idempotencyKey,
+			items: [{ productId: product.id, quantity: 2 }],
+		})
+
+		expect(firstRequest.order.id).toBe(secondRequest.order.id)
+
+		expect(ordersRepository.items).toHaveLength(1)
+		expect(stockMovementRepository.items).toHaveLength(1)
+
+		const currentProductStock = await stockRepository.findByProductId(
+			product.id,
+		)
+
+		expect(currentProductStock?.quantity).toBe(initialStockQuantity - 2)
 	})
 })

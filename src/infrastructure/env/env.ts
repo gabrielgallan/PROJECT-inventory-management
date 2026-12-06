@@ -5,6 +5,7 @@ export const envSchema = z.object({
 	PORT: z.coerce.number().default(8484),
 	CORS_ORIGINS: z.string().default('*'),
 	DATABASE_URL: z.url(),
+	REDIS_URL: z.url(),
 })
 
 export type Env = z.infer<typeof envSchema>

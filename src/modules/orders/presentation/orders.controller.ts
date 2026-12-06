@@ -4,6 +4,7 @@ import {
 	ConflictException,
 	Controller,
 	Get,
+	Headers,
 	HttpCode,
 	NotFoundException,
 	Param,
@@ -24,6 +25,7 @@ import {
 } from '@nestjs/swagger'
 import { ProductUnavailableError } from '../../../common/domain/errors/product-unavailable.error.js'
 import { ResourceNotFoundError } from '../../../common/domain/errors/resource-not-found.error.js'
+import { Idempotent } from '../../../common/idempotency/idempotent.decorator.js'
 import { InsufficientStockError } from '../../inventory/application/errors/insufficient-stock.error.js'
 import { InvalidQuantityInputError } from '../../inventory/application/errors/invalid-quantity-input.error.js'
 import { EmptyOrderItemsError } from '../application/errors/empty-order-items.error.js'
@@ -51,13 +53,20 @@ export class OrdersController {
 
 	@Post()
 	@HttpCode(201)
+	@Idempotent()
 	@ApiCreatedResponse({ type: OrderDto })
 	@ApiBadRequestResponse()
 	@ApiNotFoundResponse()
 	@ApiConflictResponse()
-	async placeOrder(@Body() placeOrderDto: PlaceOrderDto): Promise<OrderDto> {
+	async placeOrder(
+		@Headers('Idempotency-Key') idempotencyKey: string,
+		@Body() placeOrderDto: PlaceOrderDto,
+	): Promise<OrderDto> {
 		try {
-			const { order } = await this.placeOrderUseCase.execute(placeOrderDto)
+			const { order } = await this.placeOrderUseCase.execute({
+				idempotencyKey,
+				...placeOrderDto,
+			})
 
 			return OrdersPresenter.toHTTP(order)
 		} catch (error: unknown) {

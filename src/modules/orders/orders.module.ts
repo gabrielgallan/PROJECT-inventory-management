@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common'
+import { CacheModule } from '../../infrastructure/cache/cache.module.js'
 import { DatabaseModule } from '../../infrastructure/database/database.module.js'
 import { InventoryModule } from '../inventory/inventory.module.js'
 import { ProductsModule } from '../products/products.module.js'
@@ -11,7 +12,7 @@ import { PrismaOrdersRepository } from './infrastructure/repositories/prisma.ord
 import { OrdersController } from './presentation/orders.controller.js'
 
 @Module({
-	imports: [DatabaseModule, InventoryModule, ProductsModule],
+	imports: [CacheModule, DatabaseModule, InventoryModule, ProductsModule],
 	controllers: [OrdersController],
 	providers: [
 		{

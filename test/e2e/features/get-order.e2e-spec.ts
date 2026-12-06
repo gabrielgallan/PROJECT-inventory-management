@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { AppModule } from '../../src/app.module.js'
-import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
-import { createDSL, type DSL } from './dsl/dsl.factory.js'
-import { databaseTestsHelper } from './helpers/database.helper.js'
-import { placeOrderWithProducts } from './helpers/order.helper.js'
+import { AppModule } from '../../../src/app.module.js'
+import { PrismaService } from '../../../src/infrastructure/database/prisma/prisma.service.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
+import { databaseTestsHelper } from '../helpers/database.helper.js'
+import { placeOrderWithProducts } from '../helpers/order.helper.js'
 
 describe('[GET] /v1/orders/:orderId', () => {
 	let app: INestApplication

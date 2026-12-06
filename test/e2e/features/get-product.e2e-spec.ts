@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { AppModule } from '../../src/app.module.js'
-import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
-import { createDSL, type DSL } from './dsl/dsl.factory.js'
-import { databaseTestsHelper } from './helpers/database.helper.js'
+import { AppModule } from '../../../src/app.module.js'
+import { PrismaService } from '../../../src/infrastructure/database/prisma/prisma.service.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
+import { databaseTestsHelper } from '../helpers/database.helper.js'
 
-describe('[PATCH] /v1/products/:productId/deactivate', () => {
+describe('[GET] /v1/products/:productId', () => {
 	let app: INestApplication
 	let prisma: PrismaService
 	let dsl: DSL
@@ -32,31 +32,23 @@ describe('[PATCH] /v1/products/:productId/deactivate', () => {
 		await app.close()
 	})
 
-	it('200: should deactivate an existing product', async () => {
-		const { body: product } = await dsl.products
-			.createProduct({ sku: 'MON-24', name: 'Monitor', price: 89900 })
-			.expect(201)
+	it('200: should get an existing product', async () => {
+		const product = await prisma.product.create({
+			data: { sku: 'MON-24', name: 'Monitor', price: 89900, isActive: false },
+		})
 
-		const response = await dsl.products
-			.deactivateProduct(product.id)
-			.expect(200)
+		const response = await dsl.products.getProduct(product.id).expect(200)
 
 		expect(response.body).toEqual({
 			...product,
 			isActive: false,
+			createdAt: product.createdAt.toISOString(),
 			updatedAt: expect.any(String),
 		})
-
-		const saved = await prisma.product.findUniqueOrThrow({
-			where: { id: product.id },
-		})
-		expect(saved.isActive).toBe(false)
 	})
 
 	it('404: should reject a request for a missing product', async () => {
-		const response = await dsl.products
-			.deactivateProduct(randomUUID())
-			.expect(404)
+		const response = await dsl.products.getProduct(randomUUID()).expect(404)
 
 		expect(response.body).toMatchObject({
 			statusCode: 404,

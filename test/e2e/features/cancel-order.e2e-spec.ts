@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { AppModule } from '../../src/app.module.js'
-import { PrismaService } from '../../src/infrastructure/database/prisma/prisma.service.js'
-import type { CancelOrderDto } from '../../src/modules/orders/presentation/dto/cancel-order.dto.js'
-import { createDSL, type DSL } from './dsl/dsl.factory.js'
-import { databaseTestsHelper } from './helpers/database.helper.js'
-import { placeOrderWithProducts } from './helpers/order.helper.js'
+import { AppModule } from '../../../src/app.module.js'
+import { PrismaService } from '../../../src/infrastructure/database/prisma/prisma.service.js'
+import type { CancelOrderDto } from '../../../src/modules/orders/presentation/dto/cancel-order.dto.js'
+import { createDSL, type DSL } from '../dsl/dsl.factory.js'
+import { databaseTestsHelper } from '../helpers/database.helper.js'
+import { placeOrderWithProducts } from '../helpers/order.helper.js'
 
 describe('[PATCH] /v1/orders/:orderId/cancel', () => {
 	let app: INestApplication

@@ -14,6 +14,7 @@ jobs:
         env:
             NODE_ENV: test
             DATABASE_URL: postgresql://docker:docker@localhost:5433/ims
+            REDIS_URL: redis://localhost:6380/0
 
         steps:
             - name: Checkout repository

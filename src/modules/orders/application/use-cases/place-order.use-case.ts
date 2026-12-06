@@ -17,6 +17,7 @@ import {
 import { EmptyOrderItemsError } from '../errors/empty-order-items.error.js'
 
 interface PlaceOrderUseCaseRequest {
+	idempotencyKey: string
 	items: {
 		productId: string
 		quantity: number
@@ -44,6 +45,7 @@ export class PlaceOrderUseCase {
 	) {}
 
 	async execute({
+		idempotencyKey,
 		items,
 	}: PlaceOrderUseCaseRequest): Promise<PlaceOrderUseCaseResponse> {
 		if (items.length === 0) {
@@ -53,6 +55,15 @@ export class PlaceOrderUseCase {
 		return this.unitOfWork.execute(async () => {
 			const orderId = randomUUID()
 			const orderItems: OrderItemEntity[] = []
+
+			const orderAlreadyCreated =
+				await this.ordersRepository.findOneByIdempotencyKey(idempotencyKey)
+
+			if (orderAlreadyCreated) {
+				return {
+					order: orderAlreadyCreated,
+				}
+			}
 
 			for (const item of items) {
 				const product = await this.productsService.findById(item.productId)
@@ -77,7 +88,10 @@ export class PlaceOrderUseCase {
 				)
 			}
 
-			const order = OrderEntity.create({ items: orderItems }, orderId)
+			const order = OrderEntity.create(
+				{ idempotencyKey, items: orderItems },
+				orderId,
+			)
 
 			await this.ordersRepository.create(order)
 
