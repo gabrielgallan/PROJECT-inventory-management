@@ -1,4 +1,4 @@
-# Inventory Management System — MVP
+# Inventory Management System
 
 ## Overview
 
