@@ -43,6 +43,9 @@ async function bootstrap() {
 		})
 		.finally(async () => {
 			logger.log(`HTTP server running on http://localhost:${port}`)
+			logger.log(
+				`API Reference can be found on http://localhost:${port}/reference`,
+			)
 		})
 }
 bootstrap()
