@@ -16,7 +16,7 @@ export default defineConfig({
 		globals: true,
 		// The suites truncate the same test database.
 		fileParallelism: false,
-		globalSetup: ['test/setup.e2e.ts'],
+		globalSetup: ['test/e2e/setup.e2e.ts'],
 		root: './',
 		include: ['**/*.e2e-spec.ts'],
 		reporters: ['tree'],
