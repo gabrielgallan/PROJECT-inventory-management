@@ -15,13 +15,15 @@ A NestJS API for managing products, stock, and orders. This learning project exp
   &nbsp;&nbsp;
   <img src="https://devicons.io/devicons/icons/postgresql.svg" width="25" align="middle"/>
   &nbsp;&nbsp;
+  <img src="https://devicons.io/devicons/icons/redis-icon.svg" width="25" align="middle"/>
+  &nbsp;&nbsp;
   <img src="https://devicons.io/devicons/icons/docker-icon.svg" width="25" align="middle"/>
   &nbsp;&nbsp;
 </p>
 
-- **API:** Node.js, TypeScript, NestJS, Zod, OpenAPI
-- **Persistence:** PostgreSQL and Prisma
-- **Testing & tooling:** Vitest, Supertest, Docker Compose, Biome, GitHub Actions
+- **API:** Node.js, TypeScript, NestJS, Swagger
+- **Persistence:** PostgreSQL, Redis
+- **Testing & tooling:** Vitest, Docker, GitHub Actions
 
 # Architecture
 
@@ -38,10 +40,14 @@ src/
   common/           # Shared application abstractions and utilities
     domain/         # Shared domain abstractions
     types/          # Shared type definitions
+    application/    # Shared application abstractions
   config/           # Application configuration
   infrastructure/   # Shared infrastructure implementations
+    cache/          # Cache access and management
     database/       # Database access and transaction management
     env/            # Environment variable validation
+    http/           # Shared HTTP infrastructure
+      idempotency/  # Idempotency header validation and response caching
   modules/          # Business capabilities
     products/       # Product module
     inventory/      # Inventory module
@@ -50,8 +56,9 @@ src/
   main.ts           # Application entry point
 prisma/             # Database schema and migrations
 docker/             # Containerized environments
-  compose.yml
-  compose.test.yml
+  Dockerfile        # Multi-stage build for the production API image
+  compose.yml       # PostgreSQL and Redis for local development
+  compose.test.yml  # Separate PostgreSQL and Redis instances for E2E tests
 test/               # Automated testings
   e2e/              # End-to-end test suites
   unit/             # Unit testing mocks
@@ -86,6 +93,12 @@ module/
 - **Problem:** A multi-item order can fail after stock was already deducted.
 - **Decision:** Share the Prisma transaction across the order, stock changes, and movements.
 - **What the project demonstrates:** If one item has insufficient stock, prior deductions and movements roll back and no order is saved.
+
+## Idempotency
+
+- **Problem:** Retried requests can create duplicate orders and deduct stock again.
+- **Decision:** Require an `Idempotency-Key` and apply two levels of protection: Redis caches successful response bodies for 24 hours; on cache misses or failures, the use case checks the persisted key before changing stock. Database uniqueness and the shared transaction prevent duplicate committed orders and stock effects.
+- **What the project demonstrates:** Sequential retries with the same key return the same order through cache and database paths, without repeating stock deductions or movements. See [ADR 003](docs/adr/003-order-creation-idempotency.md) for details and current limitations.
 
 ## Bounded Retry
 
@@ -149,6 +162,6 @@ pnpm test:unit
 pnpm test:e2e
 ```
 
-Ensure that the environment variables in `.env.test` match the `compose.test.yml` configuration.
+Ensure that the environment variables in `.env.test` match the `compose.test.yml` configuration. PostgreSQL for tests is using port `5433` and Redis is `6380`
 
 See the [API design](docs/requirements.md), the [modular monolith ADR](docs/adr/001-modular-monolith.md), and the [stock concurrency ADR](docs/adr/002-stock-concurrency-control.md) for requirements and trade-offs.

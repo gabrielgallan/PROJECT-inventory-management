@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { Inject, Injectable } from '@nestjs/common'
-import { ProductUnavailableError } from '../../../../common/domain/errors/product-unavailable.error.js'
 import {
 	type IUnitOfWork,
 	UnitOfWork,
-} from '../../../../common/domain/unit-of-work.js'
+} from '../../../../common/application/unit-of-work.js'
 import { StockService } from '../../../inventory/application/services/stock.service.js'
 import { StockMovementType } from '../../../inventory/domain/entities/stock-movement.entity.js'
 import { ProductsService } from '../../../products/application/services/products.service.js'
@@ -15,6 +14,7 @@ import {
 	OrdersRepository,
 } from '../../domain/repositories/orders.repository.js'
 import { EmptyOrderItemsError } from '../errors/empty-order-items.error.js'
+import { ProductUnavailableError } from '../errors/product-unavailable.error.js'
 
 interface PlaceOrderUseCaseRequest {
 	idempotencyKey: string

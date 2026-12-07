@@ -1,4 +1,4 @@
-import { ResourceNotFoundError } from '../../../../common/domain/errors/resource-not-found.error.js'
+import { ResourceNotFoundError } from '../../../../common/application/errors/resource-not-found.error.js'
 import { ProductEntity } from '../../domain/entities/product.entity.js'
 import { Sku } from '../../domain/entities/sku.vo.js'
 import { InMemoryProductsRepository } from '../../infrastructure/repositories/in-memory.products.repository.js'

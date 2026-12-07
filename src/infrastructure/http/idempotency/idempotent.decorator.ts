@@ -1,6 +1,6 @@
 import { applyDecorators, UseInterceptors } from '@nestjs/common'
 import { ApiHeader } from '@nestjs/swagger'
-import { IdempotencyInterceptor } from './idempotency.intereptor.js'
+import { IdempotencyInterceptor } from './idempotency.interceptor.js'
 
 export function Idempotent() {
 	return applyDecorators(

@@ -23,12 +23,12 @@ import {
 	ApiParam,
 	ApiTags,
 } from '@nestjs/swagger'
-import { ProductUnavailableError } from '../../../common/domain/errors/product-unavailable.error.js'
-import { ResourceNotFoundError } from '../../../common/domain/errors/resource-not-found.error.js'
-import { Idempotent } from '../../../common/idempotency/idempotent.decorator.js'
+import { ResourceNotFoundError } from '../../../common/application/errors/resource-not-found.error.js'
+import { Idempotent } from '../../../infrastructure/http/idempotency/idempotent.decorator.js'
 import { InsufficientStockError } from '../../inventory/application/errors/insufficient-stock.error.js'
 import { InvalidQuantityInputError } from '../../inventory/application/errors/invalid-quantity-input.error.js'
 import { EmptyOrderItemsError } from '../application/errors/empty-order-items.error.js'
+import { ProductUnavailableError } from '../application/errors/product-unavailable.error.js'
 import { CancelOrderUseCase } from '../application/use-cases/cancel-order.use-case.js'
 import { GetOrderUseCase } from '../application/use-cases/get-order.use-case.js'
 import { ListOrdersUseCase } from '../application/use-cases/list-orders.use-case.js'

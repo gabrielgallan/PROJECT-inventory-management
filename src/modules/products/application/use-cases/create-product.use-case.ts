@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common'
 import {
 	type IUnitOfWork,
 	UnitOfWork,
-} from '../../../../common/domain/unit-of-work.js'
+} from '../../../../common/application/unit-of-work.js'
 import { StockService } from '../../../inventory/application/services/stock.service.js'
 import { ProductEntity } from '../../domain/entities/product.entity.js'
 import { Sku } from '../../domain/entities/sku.vo.js'
