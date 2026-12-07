@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { ResourceNotFoundError } from '../../../../common/domain/errors/resource-not-found.error.js'
+import { ResourceNotFoundError } from '../../../../common/application/errors/resource-not-found.error.js'
 import type { OrderEntity } from '../../domain/entities/order.entity.js'
 import {
 	type IOrdersRepository,

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { ResourceNotFoundError } from '../../../../common/domain/errors/resource-not-found.error.js'
+import { ResourceNotFoundError } from '../../../../common/application/errors/resource-not-found.error.js'
 import type { PaginationParams } from '../../../../common/types/pagination.js'
 import { PrismaService } from '../../../../infrastructure/database/prisma/prisma.service.js'
 import { OrderEntity, OrderStatus } from '../../domain/entities/order.entity.js'

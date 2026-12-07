@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { MockUnitOfWork } from '../../../../../test/unit/mocks/mock.unit-of-work.js'
-import { ProductUnavailableError } from '../../../../common/domain/errors/product-unavailable.error.js'
-import type { IUnitOfWork } from '../../../../common/domain/unit-of-work.js'
+import type { IUnitOfWork } from '../../../../common/application/unit-of-work.js'
 import { InsufficientStockError } from '../../../inventory/application/errors/insufficient-stock.error.js'
 import { InvalidQuantityInputError } from '../../../inventory/application/errors/invalid-quantity-input.error.js'
 import { StockService } from '../../../inventory/application/services/stock.service.js'
@@ -16,6 +15,7 @@ import { InMemoryProductsRepository } from '../../../products/infrastructure/rep
 import { OrderStatus } from '../../domain/entities/order.entity.js'
 import { InMemoryOrdersRepository } from '../../infrastructure/repositories/in-memory.orders.repository.js'
 import { EmptyOrderItemsError } from '../errors/empty-order-items.error.js'
+import { ProductUnavailableError } from '../errors/product-unavailable.error.js'
 import { PlaceOrderUseCase } from './place-order.use-case.js'
 
 let unitOfWork: IUnitOfWork

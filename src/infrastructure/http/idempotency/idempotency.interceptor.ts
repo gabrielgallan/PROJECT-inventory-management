@@ -11,7 +11,7 @@ import { mergeMap, Observable, of } from 'rxjs'
 import {
 	CacheService,
 	type ICacheService,
-} from '../../infrastructure/cache/cache.interface.js'
+} from '../../cache/cache.interface.js'
 
 interface IdempotencyCacheRecord {
 	response: unknown

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import type { IUnitOfWork } from '../../../common/domain/unit-of-work.js'
+import type { IUnitOfWork } from '../../../common/application/unit-of-work.js'
 import { Prisma } from './client/client.js'
 import { PrismaService } from './prisma.service.js'
 import { TransactionContext } from './transaction-context.js'

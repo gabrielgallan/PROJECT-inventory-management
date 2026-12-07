@@ -11,7 +11,7 @@ import {
 	Query,
 } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
-import { ResourceNotFoundError } from '../../../common/domain/errors/resource-not-found.error.js'
+import { ResourceNotFoundError } from '../../../common/application/errors/resource-not-found.error.js'
 import { InsufficientStockError } from '../application/errors/insufficient-stock.error.js'
 import { DecreaseStockUseCase } from '../application/use-cases/decrease-stock.use-case.js'
 import { GetStockUseCase } from '../application/use-cases/get-stock.use-case.js'
