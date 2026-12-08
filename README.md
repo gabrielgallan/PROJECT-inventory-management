@@ -37,22 +37,18 @@ A **modular monolith** deployed as one application, decomposed by **business cap
 
 ```text
 src/
-  common/           # Shared application abstractions and utilities
-    domain/         # Shared domain abstractions
-    types/          # Shared type definitions
-    application/    # Shared application abstractions
-  config/           # Application configuration
-  infrastructure/   # Shared infrastructure implementations
-    cache/          # Cache access and management
-    database/       # Database access and transaction management
+  common/
+    core/           # Application shared interfaces and patterns
+  infrastructure/   # Infra implementations
+    cache/          # Cache with Redis
+    database/       # Database with Prisma ORM
     env/            # Environment variable validation
-    http/           # Shared HTTP infrastructure
-      idempotency/  # Idempotency header validation and response caching
-  modules/          # Business capabilities
+    http/           # HTTP idempotency interceptor and Reference config
+  modules/
     products/       # Product module
     inventory/      # Inventory module
     orders/         # Orders module
-  app.module.ts     # Root application module
+  app.module.ts     # Root module
   main.ts           # Application entry point
 prisma/             # Database schema and migrations
 docker/             # Containerized environments
@@ -72,7 +68,7 @@ docs/               # Project documentations
 Each module follows a layered structure inspired by **Clean Architecture**, separating business rules, application logic, infrastructure implementations, and external interfaces.
 
 ```text
-module/
+module_name/
   domain/           # Entities, value objects and respositories contracts
   application/      # Use cases and services contracts
   infrastructure/   # Repository implementations and technical adapters
@@ -100,17 +96,11 @@ module/
 - **Decision:** Require an `Idempotency-Key` and apply two levels of protection: Redis caches successful response bodies for 24 hours; on cache misses or failures, the use case checks the persisted key before changing stock. Database uniqueness and the shared transaction prevent duplicate committed orders and stock effects.
 - **What the project demonstrates:** Sequential retries with the same key return the same order through cache and database paths, without repeating stock deductions or movements. See [ADR 003](docs/adr/003-order-creation-idempotency.md) for details and current limitations.
 
-## Bounded Retry
+## Retry with Exponential backoff and Jitter
 
 - **Problem:** A database write conflict or deadlock can abort a transaction.
 - **Decision:** Rerun the outer transaction on Prisma `P2034`, with exponential backoff and jitter, up to three total attempts.
 - **What the project demonstrates:** Business errors such as insufficient stock are not retried.
-
-## Repository Pattern
-
-- **Problem:** Business rules need tests that do not depend on a database.
-- **Decision:** Use repository contracts with Prisma adapters in the application and in-memory implementations in unit tests.
-- **What the project demonstrates:** Unit tests cover business behavior; HTTP E2Es exercise persistence and transactional behavior against PostgreSQL.
 
 # Getting Started
 
@@ -164,4 +154,4 @@ pnpm test:e2e
 
 Ensure that the environment variables in `.env.test` match the `compose.test.yml` configuration. PostgreSQL for tests is using port `5433` and Redis is `6380`
 
-See the [API design](docs/requirements.md), the [modular monolith ADR](docs/adr/001-modular-monolith.md), and the [stock concurrency ADR](docs/adr/002-stock-concurrency-control.md) for requirements and trade-offs.
+See the [API design](docs/requirements.md) for requirements and [ADR's](docs/adr) for technical decisions and trade-offs.
