@@ -1,5 +1,5 @@
-import { Entity } from '../../../../common/application/entity.js'
-import { Optional } from '../../../../common/application/types/optional.js'
+import { Entity } from '../../../../common/core/entity.js'
+import { Optional } from '../../../../common/core/types/optional.js'
 
 export interface StockEntityProps {
 	productId: string

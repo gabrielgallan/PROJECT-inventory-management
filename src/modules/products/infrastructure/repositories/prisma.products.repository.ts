@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import type { PaginationParams } from '../../../../common/application/types/pagination.js'
+import type { PaginationParams } from '../../../../common/core/types/pagination.js'
 import { PrismaService } from '../../../../infrastructure/database/prisma/prisma.service.js'
 import { ProductEntity } from '../../domain/entities/product.entity.js'
 import type {

@@ -11,7 +11,7 @@ import {
 	Query,
 } from '@nestjs/common'
 import { ApiNotFoundResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger'
-import { ResourceNotFoundError } from '../../../common/application/errors/resource-not-found.error.js'
+import { ResourceNotFoundError } from '../../../common/core/errors/resource-not-found.error.js'
 import { ProductAlreadyRegisteredError } from '../application/errors/product-already-registered.error.js'
 import { ActivateProductUseCase } from '../application/use-cases/activate-product.use-case.js'
 import { CreateProductUseCase } from '../application/use-cases/create-product.use-case.js'

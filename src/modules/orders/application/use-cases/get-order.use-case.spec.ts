@@ -1,4 +1,4 @@
-import { ResourceNotFoundError } from '../../../../common/application/errors/resource-not-found.error.js'
+import { ResourceNotFoundError } from '../../../../common/core/errors/resource-not-found.error.js'
 import { OrderEntity, OrderStatus } from '../../domain/entities/order.entity.js'
 import { OrderItemEntity } from '../../domain/entities/order-item.entity.js'
 import { InMemoryOrdersRepository } from '../../infrastructure/repositories/in-memory.orders.repository.js'

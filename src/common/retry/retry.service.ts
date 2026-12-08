@@ -1,10 +1,13 @@
 import { setTimeout } from 'node:timers/promises'
 import { Injectable, Logger } from '@nestjs/common'
+import { EnvService } from '../../infrastructure/env/env.service.js'
 import type { RetryOptions } from './retry.interface.js'
 
 @Injectable()
 export class RetryService {
 	private readonly logger = new Logger(RetryService.name)
+
+	constructor(private envService: EnvService) {}
 
 	private readonly defaultOptions: RetryOptions = {
 		maxRetries: 3,
@@ -38,7 +41,9 @@ export class RetryService {
 				const retryable = config.shouldRetry?.(error) ?? true
 
 				if (exhausted || !retryable) {
-					this.logger.error(`Operation failed: ${message}`)
+					if (this.envService.get('NODE_ENV') !== 'test') {
+						this.logger.error(`Operation failed: ${message}`)
+					}
 
 					throw error
 				}

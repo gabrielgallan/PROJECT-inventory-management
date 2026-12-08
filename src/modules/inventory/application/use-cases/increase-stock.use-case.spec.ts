@@ -1,6 +1,6 @@
 import { MockUnitOfWork } from '../../../../../test/unit/mocks/mock.unit-of-work.js'
-import { ResourceNotFoundError } from '../../../../common/application/errors/resource-not-found.error.js'
-import { IUnitOfWork } from '../../../../common/application/unit-of-work.js'
+import { ResourceNotFoundError } from '../../../../common/core/errors/resource-not-found.error.js'
+import { IUnitOfWork } from '../../../../common/core/unit-of-work.js'
 import { StockEntity } from '../../domain/entities/stock.entity.js'
 import { InMemoryStockRepository } from '../../infrastructure/repositories/in-memory/in-memory.stock.repository.js'
 import { InMemoryStockMovementRepository } from '../../infrastructure/repositories/in-memory/in-memory.stock-movement.repository.js'

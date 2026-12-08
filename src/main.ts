@@ -2,8 +2,8 @@ import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { NestExpressApplication } from '@nestjs/platform-express'
 import { AppModule } from './app.module.js'
-import { configureApiReference } from './config/api-reference.config.js'
 import { EnvService } from './infrastructure/env/env.service.js'
+import { configureApiReference } from './infrastructure/http/config/api-reference.config.js'
 
 async function bootstrap() {
 	const app = await NestFactory.create<NestExpressApplication>(AppModule, {

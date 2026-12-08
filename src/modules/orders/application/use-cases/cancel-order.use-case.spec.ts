@@ -1,6 +1,6 @@
 import { MockUnitOfWork } from '../../../../../test/unit/mocks/mock.unit-of-work.js'
-import { ResourceNotFoundError } from '../../../../common/application/errors/resource-not-found.error.js'
-import type { IUnitOfWork } from '../../../../common/application/unit-of-work.js'
+import { ResourceNotFoundError } from '../../../../common/core/errors/resource-not-found.error.js'
+import type { IUnitOfWork } from '../../../../common/core/unit-of-work.js'
 import { InvalidQuantityInputError } from '../../../inventory/application/errors/invalid-quantity-input.error.js'
 import { StockService } from '../../../inventory/application/services/stock.service.js'
 import { StockEntity } from '../../../inventory/domain/entities/stock.entity.js'

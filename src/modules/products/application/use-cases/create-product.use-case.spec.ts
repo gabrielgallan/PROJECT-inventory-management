@@ -1,5 +1,5 @@
 import { MockUnitOfWork } from '../../../../../test/unit/mocks/mock.unit-of-work.js'
-import { IUnitOfWork } from '../../../../common/application/unit-of-work.js'
+import { IUnitOfWork } from '../../../../common/core/unit-of-work.js'
 import { StockService } from '../../../inventory/application/services/stock.service.js'
 import { InMemoryStockRepository } from '../../../inventory/infrastructure/repositories/in-memory/in-memory.stock.repository.js'
 import { InMemoryStockMovementRepository } from '../../../inventory/infrastructure/repositories/in-memory/in-memory.stock-movement.repository.js'

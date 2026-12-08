@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { ResourceNotFoundError } from '../../../../common/application/errors/resource-not-found.error.js'
+import { ResourceNotFoundError } from '../../../../common/core/errors/resource-not-found.error.js'
 import {
 	type IUnitOfWork,
 	UnitOfWork,
-} from '../../../../common/application/unit-of-work.js'
+} from '../../../../common/core/unit-of-work.js'
 import { StockEntity } from '../../domain/entities/stock.entity.js'
 import {
 	StockMovementEntity,

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { MockUnitOfWork } from '../../../../../test/unit/mocks/mock.unit-of-work.js'
-import type { IUnitOfWork } from '../../../../common/application/unit-of-work.js'
+import type { IUnitOfWork } from '../../../../common/core/unit-of-work.js'
 import { InsufficientStockError } from '../../../inventory/application/errors/insufficient-stock.error.js'
 import { InvalidQuantityInputError } from '../../../inventory/application/errors/invalid-quantity-input.error.js'
 import { StockService } from '../../../inventory/application/services/stock.service.js'

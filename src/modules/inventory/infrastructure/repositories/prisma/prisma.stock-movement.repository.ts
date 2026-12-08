@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { PaginationParams } from '../../../../../common/application/types/pagination.js'
+import { PaginationParams } from '../../../../../common/core/types/pagination.js'
 import { PrismaService } from '../../../../../infrastructure/database/prisma/prisma.service.js'
 import { StockMovementEntity } from '../../../domain/entities/stock-movement.entity.js'
 import { IStockMovementRepository } from '../../../domain/repositories/stock-movement.repository.js'

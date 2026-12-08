@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { UnitOfWork } from '../../common/application/unit-of-work.js'
+import { UnitOfWork } from '../../common/core/unit-of-work.js'
 import { RetryModule } from '../../common/retry/retry.module.js'
 import { EnvModule } from '../env/env.module.js'
 import { PrismaService } from './prisma/prisma.service.js'

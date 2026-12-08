@@ -1,4 +1,4 @@
-import { ResourceNotFoundError } from '../../../../../common/application/errors/resource-not-found.error.js'
+import { ResourceNotFoundError } from '../../../../../common/core/errors/resource-not-found.error.js'
 import type { StockEntity } from '../../../domain/entities/stock.entity.js'
 import type { IStockRepository } from '../../../domain/repositories/stock.repository.js'
 

@@ -23,7 +23,7 @@ import {
 	ApiParam,
 	ApiTags,
 } from '@nestjs/swagger'
-import { ResourceNotFoundError } from '../../../common/application/errors/resource-not-found.error.js'
+import { ResourceNotFoundError } from '../../../common/core/errors/resource-not-found.error.js'
 import { Idempotent } from '../../../infrastructure/http/idempotency/idempotent.decorator.js'
 import { InsufficientStockError } from '../../inventory/application/errors/insufficient-stock.error.js'
 import { InvalidQuantityInputError } from '../../inventory/application/errors/invalid-quantity-input.error.js'
