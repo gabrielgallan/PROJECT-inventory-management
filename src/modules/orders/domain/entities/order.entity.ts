@@ -1,5 +1,5 @@
-import { AggregateRoot } from '../../../../common/domain/aggregate-root.js'
-import { Optional } from '../../../../common/types/optional.js'
+import { AggregateRoot } from '../../../../common/application/aggregate-root.js'
+import { Optional } from '../../../../common/application/types/optional.js'
 import { OrderAlreadyCanceledError } from '../errors/order-already-canceled.error.js'
 import { OrderItemEntity } from './order-item.entity.js'
 

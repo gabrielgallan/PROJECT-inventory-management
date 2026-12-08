@@ -1,4 +1,4 @@
-import type { PaginationParams } from '../../../../common/types/pagination.js'
+import type { PaginationParams } from '../../../../common/application/types/pagination.js'
 import type { ProductEntity } from '../../domain/entities/product.entity.js'
 import type {
 	IProductsRepository,

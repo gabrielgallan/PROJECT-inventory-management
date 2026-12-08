@@ -1,5 +1,5 @@
-import { Entity } from '../../../../common/domain/entity.js'
-import { Optional } from '../../../../common/types/optional.js'
+import { Entity } from '../../../../common/application/entity.js'
+import { Optional } from '../../../../common/application/types/optional.js'
 import { Sku } from './sku.vo.js'
 
 export interface ProductEntityProps {

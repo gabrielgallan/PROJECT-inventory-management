@@ -1,4 +1,4 @@
-import { PaginationParams } from '../../../../common/types/pagination.js'
+import { PaginationParams } from '../../../../common/application/types/pagination.js'
 import { StockMovementEntity } from '../entities/stock-movement.entity.js'
 
 export interface IStockMovementRepository {

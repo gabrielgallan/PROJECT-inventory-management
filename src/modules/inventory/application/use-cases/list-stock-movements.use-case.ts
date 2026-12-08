@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { ResourceNotFoundError } from '../../../../common/application/errors/resource-not-found.error.js'
-import { PaginationParams } from '../../../../common/types/pagination.js'
+import { PaginationParams } from '../../../../common/application/types/pagination.js'
 import { StockMovementEntity } from '../../domain/entities/stock-movement.entity.js'
 import {
 	type IStockRepository,

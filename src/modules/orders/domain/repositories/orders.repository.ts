@@ -1,4 +1,4 @@
-import type { PaginationParams } from '../../../../common/types/pagination.js'
+import type { PaginationParams } from '../../../../common/application/types/pagination.js'
 import type { OrderEntity } from '../entities/order.entity.js'
 
 export interface IOrdersRepository {

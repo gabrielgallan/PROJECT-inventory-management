@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
 import { APP_PIPE } from '@nestjs/core'
 import { ZodValidationPipe } from 'nestjs-zod'
+import { RetryModule } from './common/retry/retry.module.js'
 import { envSchema } from './infrastructure/env/env.js'
 import { EnvModule } from './infrastructure/env/env.module.js'
 import { InventoryModule } from './modules/inventory/inventory.module.js'
@@ -18,6 +19,7 @@ import { ProductsModule } from './modules/products/products.module.js'
 		ProductsModule,
 		OrdersModule,
 		InventoryModule,
+		RetryModule,
 	],
 	providers: [
 		{

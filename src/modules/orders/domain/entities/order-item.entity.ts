@@ -1,4 +1,4 @@
-import { Entity } from '../../../../common/domain/entity.js'
+import { Entity } from '../../../../common/application/entity.js'
 
 export interface OrderItemEntityProps {
 	productId: string

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import type { PaginationParams } from '../../../../common/types/pagination.js'
+import type { PaginationParams } from '../../../../common/application/types/pagination.js'
 import type { OrderEntity } from '../../domain/entities/order.entity.js'
 import {
 	type IOrdersRepository,
