@@ -10,7 +10,6 @@
 			"!**/prisma/client",
 			"!**/docker",
 			"!**/.github",
-			"!**/src-tauri",
 			"!**/*.md",
 			"!**/*.lock"
 		]

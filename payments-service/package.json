@@ -1,5 +1,5 @@
 {
-	"name": "ims-api",
+	"name": "payments-service",
 	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
@@ -7,18 +7,7 @@
 		"deploy": "nest deploy",
 		"start": "nest start",
 		"start:dev": "nest start --watch",
-		"start:prod": "node dist/main",
-		"check": "biome check .",
-		"check:fix": "biome check --write .",
-		"db:dev": "prisma migrate dev",
-		"db:prod": "prisma migrate deploy",
-		"db:generate": "prisma generate",
-		"docker:up": "docker compose -f docker/compose.yml up -d",
-		"docker:build": "docker build -f docker/Dockerfile -t inventory-management .",
-		"docker-test:up": "docker compose -f docker/compose.test.yml up -d --wait",
-		"docker-test:down": "docker compose -f docker/compose.test.yml down",
-		"test:unit": "vitest run --config ./vitest.config.unit.ts",
-		"test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+		"start:prod": "node dist/main"
 	},
 	"dependencies": {
 		"@nestjs/common": "^12.0.1",
@@ -37,16 +26,12 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.9",
 		"@nestjs/cli": "^12.0.0",
 		"@nestjs/schematics": "^12.0.0",
 		"@nestjs/testing": "^12.0.1",
 		"@types/express": "^5.0.0",
 		"@types/node": "^24.0.0",
 		"@types/supertest": "^7.0.0",
-		"@vitest/coverage-v8": "^4.1.2",
-		"@vitest/ui": "4.1.12",
-		"dotenv": "^18.0.10",
 		"prisma": "7.10.1",
 		"supertest": "^7.0.0",
 		"typescript": "^6.0.2",
