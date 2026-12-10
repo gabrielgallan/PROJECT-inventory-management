@@ -2,8 +2,7 @@ import { vi } from 'vitest'
 import { ResourceNotFoundError } from '../../../../common/core/errors/resource-not-found.error.js'
 import { ProductEntity } from '../../domain/entities/product.entity.js'
 import { Sku } from '../../domain/entities/sku.vo.js'
-import { InMemoryProductsRepository } from '../../infrastructure/repositories/in-memory.products.repository.js'
-
+import { InMemoryProductsRepository } from '../../infrastructure/repositories/in-memory/in-memory.products.repository.js'
 import { GetProductUseCase } from './get-product.use-case.js'
 
 let repository: InMemoryProductsRepository

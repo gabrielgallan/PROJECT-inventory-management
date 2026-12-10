@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { ResourceNotFoundError } from '../../../../common/core/errors/resource-not-found.error.js'
 import { OrderEntity, OrderStatus } from '../../domain/entities/order.entity.js'
 import { OrderItemEntity } from '../../domain/entities/order-item.entity.js'
@@ -21,10 +22,15 @@ describe('[USE CASE] Get order', () => {
 				quantity: 2,
 				unitPrice: 1_000,
 			})
-			const order = OrderEntity.create({ items: [item] })
+			const order = OrderEntity.create({
+				idempotencyKey: randomUUID(),
+				items: [item],
+			})
 			if (status === OrderStatus.CANCELED) order.cancel()
 			await repository.create(order)
-			await repository.create(OrderEntity.create({ items: [item] }))
+			await repository.create(
+				OrderEntity.create({ idempotencyKey: randomUUID(), items: [item] }),
+			)
 
 			const result = await sut.execute({ orderId: order.id })
 

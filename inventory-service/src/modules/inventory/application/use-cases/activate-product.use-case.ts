@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { ResourceNotFoundError } from '../../../../common/core/errors/resource-not-found.error.js'
-import type { ProductEntity } from '../../domain/entities/product.entity.js'
+import { ProductEntity } from '../../domain/entities/product.entity.js'
 import {
 	type IProductsRepository,
 	ProductsRepository,

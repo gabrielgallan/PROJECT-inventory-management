@@ -1,0 +1,9 @@
+{
+	"scripts": {
+		"check": "biome check",
+		"check:fix": "biome check --write",
+		"docker:up": "docker compose -f docker/compose.yml up -d",
+		"docker-test:up": "docker compose -f docker/compose.test.yml up -d --wait",
+		"docker-test:down": "docker compose -f docker/compose.test.yml down"
+	}
+}

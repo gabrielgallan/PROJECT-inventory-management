@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { OrderEntity } from '../../domain/entities/order.entity.js'
 import { OrderItemEntity } from '../../domain/entities/order-item.entity.js'
 import { InMemoryOrdersRepository } from '../../infrastructure/repositories/in-memory.orders.repository.js'
@@ -21,6 +22,7 @@ describe('[USE CASE] List orders', () => {
 		] as const) {
 			const order = OrderEntity.create(
 				{
+					idempotencyKey: randomUUID(),
 					items: [
 						OrderItemEntity.create({
 							productId: `product-${id}`,

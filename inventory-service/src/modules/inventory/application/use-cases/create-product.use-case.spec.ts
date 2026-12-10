@@ -3,7 +3,7 @@ import { IUnitOfWork } from '../../../../common/core/unit-of-work.js'
 import { StockService } from '../../../inventory/application/services/stock.service.js'
 import { InMemoryStockRepository } from '../../../inventory/infrastructure/repositories/in-memory/in-memory.stock.repository.js'
 import { InMemoryStockMovementRepository } from '../../../inventory/infrastructure/repositories/in-memory/in-memory.stock-movement.repository.js'
-import { InMemoryProductsRepository } from '../../infrastructure/repositories/in-memory.products.repository.js'
+import { InMemoryProductsRepository } from '../../infrastructure/repositories/in-memory/in-memory.products.repository.js'
 import { ProductAlreadyRegisteredError } from '../errors/product-already-registered.error.js'
 import { CreateProductUseCase } from './create-product.use-case.js'
 

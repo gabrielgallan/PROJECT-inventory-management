@@ -4,9 +4,9 @@ import {
 	type IUnitOfWork,
 	UnitOfWork,
 } from '../../../../common/core/unit-of-work.js'
+import { ProductsService } from '../../../inventory/application/services/products.service.js'
 import { StockService } from '../../../inventory/application/services/stock.service.js'
 import { StockMovementType } from '../../../inventory/domain/entities/stock-movement.entity.js'
-import { ProductsService } from '../../../products/application/services/products.service.js'
 import { OrderEntity } from '../../domain/entities/order.entity.js'
 import { OrderItemEntity } from '../../domain/entities/order-item.entity.js'
 import {

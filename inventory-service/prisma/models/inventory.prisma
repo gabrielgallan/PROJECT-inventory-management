@@ -1,3 +1,18 @@
+model Product {
+  id          String   @id @default(uuid())
+  sku         String   @unique @db.VarChar(64)
+  name        String
+  description String?
+  price       Int
+  isActive    Boolean  @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  stock Stock?
+
+  @@map("products")
+}
+
 model Stock {
   id        String   @id @default(uuid())
   quantity  Int      @default(0)

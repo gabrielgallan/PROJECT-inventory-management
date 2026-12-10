@@ -29,7 +29,7 @@ import {
 } from './dto/list-products.dto.js'
 import { ProductDto } from './dto/product.dto.js'
 import { UpdateProductDto } from './dto/update-product.dto.js'
-import { ProductsPresenter } from './products.presenter.js'
+import { ProductsPresenter } from './presenters/products.presenter.js'
 
 @ApiTags('Products')
 @Controller('v1/products')

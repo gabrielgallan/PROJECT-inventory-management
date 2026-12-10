@@ -7,7 +7,6 @@ import { envSchema } from './infrastructure/env/env.js'
 import { EnvModule } from './infrastructure/env/env.module.js'
 import { InventoryModule } from './modules/inventory/inventory.module.js'
 import { OrdersModule } from './modules/orders/orders.module.js'
-import { ProductsModule } from './modules/products/products.module.js'
 
 @Module({
 	imports: [
@@ -16,9 +15,8 @@ import { ProductsModule } from './modules/products/products.module.js'
 			isGlobal: true,
 			validate: (env) => envSchema.parse(env),
 		}),
-		ProductsModule,
-		OrdersModule,
 		InventoryModule,
+		OrdersModule,
 		RetryModule,
 	],
 	providers: [

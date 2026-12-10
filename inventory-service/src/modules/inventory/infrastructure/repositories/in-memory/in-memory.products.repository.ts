@@ -1,9 +1,9 @@
-import type { PaginationParams } from '../../../../common/core/types/pagination.js'
-import type { ProductEntity } from '../../domain/entities/product.entity.js'
-import type {
+import { PaginationParams } from '../../../../../common/core/types/pagination.js'
+import { ProductEntity } from '../../../domain/entities/product.entity.js'
+import {
 	IProductsRepository,
 	ProductFilters,
-} from '../../domain/repositories/product.repository.js'
+} from '../../../domain/repositories/product.repository.js'
 
 export class InMemoryProductsRepository implements IProductsRepository {
 	public items: ProductEntity[] = []

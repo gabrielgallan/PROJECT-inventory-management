@@ -1,5 +1,5 @@
-import { ProductEntity } from '../domain/entities/product.entity.js'
-import { ProductDto } from './dto/product.dto.js'
+import { ProductEntity } from '../../domain/entities/product.entity.js'
+import { ProductDto } from '../dto/product.dto.js'
 
 export class ProductsPresenter {
 	static toHTTP(product: ProductEntity): ProductDto {

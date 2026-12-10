@@ -1,5 +1,5 @@
+import { ProductDto } from '../../../src/modules/inventory/presentation/dto/product.dto.js'
 import type { OrderDto } from '../../../src/modules/orders/presentation/dto/order.dto.js'
-import type { ProductDto } from '../../../src/modules/products/presentation/dto/product.dto.js'
 import type { DSL } from '../dsl/dsl.factory.js'
 
 export async function placeOrderWithProducts(dsl: DSL): Promise<OrderDto> {

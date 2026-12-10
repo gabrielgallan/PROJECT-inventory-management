@@ -1,6 +1,6 @@
-import type { CreateProductDto } from '../../../src/modules/products/presentation/dto/create-product.dto.js'
-import type { ListProductsDto } from '../../../src/modules/products/presentation/dto/list-products.dto.js'
-import type { UpdateProductDto } from '../../../src/modules/products/presentation/dto/update-product.dto.js'
+import { CreateProductDto } from '../../../src/modules/inventory/presentation/dto/create-product.dto.js'
+import { ListProductsDto } from '../../../src/modules/inventory/presentation/dto/list-products.dto.js'
+import { UpdateProductDto } from '../../../src/modules/inventory/presentation/dto/update-product.dto.js'
 import { AbstractDSL } from './abstract.dsl.js'
 
 export class ProductsDSL extends AbstractDSL {

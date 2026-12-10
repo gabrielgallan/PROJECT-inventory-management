@@ -7,10 +7,10 @@ import {
 	type ICacheService,
 } from '../../../src/infrastructure/cache/cache.interface.js'
 import { PrismaService } from '../../../src/infrastructure/database/prisma/prisma.service.js'
+import { CreateProductDto } from '../../../src/modules/inventory/presentation/dto/create-product.dto.js'
+import { ProductDto } from '../../../src/modules/inventory/presentation/dto/product.dto.js'
 import type { OrderDto } from '../../../src/modules/orders/presentation/dto/order.dto.js'
 import type { PlaceOrderDto } from '../../../src/modules/orders/presentation/dto/place-order.dto.js'
-import type { CreateProductDto } from '../../../src/modules/products/presentation/dto/create-product.dto.js'
-import type { ProductDto } from '../../../src/modules/products/presentation/dto/product.dto.js'
 import { createDSL, type DSL } from '../dsl/dsl.factory.js'
 import { clearOrderIdempotencyCache } from '../helpers/cache.helper.js'
 import { databaseTestsHelper } from '../helpers/database.helper.js'

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { MockUnitOfWork } from '../../../../../test/unit/mocks/mock.unit-of-work.js'
 import { ResourceNotFoundError } from '../../../../common/core/errors/resource-not-found.error.js'
 import type { IUnitOfWork } from '../../../../common/core/unit-of-work.js'
@@ -38,6 +39,7 @@ describe('[USE CASE] Cancel order', () => {
 		const stock = StockEntity.create({ productId: 'product-1', quantity: 8 })
 		await stockRepository.create(stock)
 		const order = OrderEntity.create({
+			idempotencyKey: randomUUID(),
 			items: [
 				OrderItemEntity.create({
 					productId: stock.productId,
@@ -62,6 +64,7 @@ describe('[USE CASE] Cancel order', () => {
 		await stockRepository.create(stock)
 		await stockRepository.create(secondStock)
 		const order = OrderEntity.create({
+			idempotencyKey: randomUUID(),
 			items: [
 				OrderItemEntity.create({
 					productId: stock.productId,
