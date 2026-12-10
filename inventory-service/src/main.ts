@@ -6,13 +6,10 @@ import { EnvService } from './infrastructure/env/env.service.js'
 import { configureApiReference } from './infrastructure/http/config/api-reference.config.js'
 
 async function bootstrap() {
-	const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-		logger: ['error', 'log', 'warn', 'verbose', 'debug'],
-		rawBody: true,
-	})
+	const app = await NestFactory.create<NestExpressApplication>(AppModule)
 
 	const env = app.get(EnvService)
-	const logger = new Logger()
+	const logger = new Logger('InventoryService')
 	const port = env.get('PORT')
 
 	app.enableCors({
@@ -36,16 +33,6 @@ async function bootstrap() {
 
 	app
 		.listen(port)
-		.catch((error) => {
-			logger.error('Error starting HTTP server', error)
-
-			process.exit(1)
-		})
-		.finally(async () => {
-			logger.log(`HTTP server running on http://localhost:${port}`)
-			logger.log(
-				`API Reference can be found on http://localhost:${port}/reference`,
-			)
-		})
+		.then(() => logger.log(`HTTP server running on http://localhost:${port}`))
 }
 bootstrap()
