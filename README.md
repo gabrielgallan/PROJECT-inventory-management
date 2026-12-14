@@ -35,6 +35,8 @@ A **modular monolith** deployed as one application, decomposed by **business cap
 | **Inventory** | Owns stock balances, stock changes, and movement history.                             |
 | **Orders**    | Creates, retrieves, and cancels orders; coordinates stock deductions and restoration. |
 
+![](assets/system-architecture.png)
+
 ```text
 src/
   common/
@@ -76,6 +78,8 @@ module_name/
   *.module.ts       # Dependency injection and module configuration
 ```
 
+![](assets/modular-monolith.png)
+
 # Technical Decisions & Patterns
 
 ## Atomic Conditional Update
@@ -95,6 +99,8 @@ module_name/
 - **Problem:** Retried requests can create duplicate orders and deduct stock again.
 - **Decision:** Require an `Idempotency-Key` and apply two levels of protection: Redis caches successful response bodies for 24 hours; on cache misses or failures, the use case checks the persisted key before changing stock. Database uniqueness and the shared transaction prevent duplicate committed orders and stock effects.
 - **What the project demonstrates:** Sequential retries with the same key return the same order through cache and database paths, without repeating stock deductions or movements. See [ADR 003](docs/adr/003-order-creation-idempotency.md) for details and current limitations.
+
+![](assets/idempotency.png)
 
 ## Retry with Exponential backoff and Jitter
 
